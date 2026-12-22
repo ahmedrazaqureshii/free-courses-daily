@@ -50,23 +50,31 @@ footer h3{font-size:14px;text-transform:uppercase;letter-spacing:.06em;margin-bo
 </head>
 <body>
 <header>
-<a class="brand" href="/"><img src="/logo.png?v=2" alt="Syeda's Research Academy logo"><span>Syeda's Research Academy</span></a>
+<a class="brand" href="/"><img data-sra-logo src="/logo.png?v=2" alt="Syeda's Research Academy logo"><span data-sra-site-name>Syeda's Research Academy</span></a>
 <nav>
-<a href="/about">About</a>
-<a href="/contact">Contact</a>
-<a href="/terms-and-conditions">Terms and Conditions</a>
-<a class="btn" href="/">Browse courses</a>
+<a data-nav="about" href="/about">About</a>
+<a data-nav="contact" href="/contact">Contact</a>
+<a data-nav="terms" href="/terms-and-conditions">Terms and Conditions</a>
+<a data-nav="browse" class="btn" href="/">Browse courses</a>
 </nav>
 </header>
 <main>
-<p class="eyebrow">Contact</p>
-<h1>Questions about a course?</h1>
-<p>We read every email that comes to this inbox. If something on the site is wrong, unclear, or missing, tell us and we will look at it.</p>
+<p class="eyebrow" id="pageEyebrow">Contact</p>
+<h1 id="pageHeading">Questions about a course?</h1>
+<div id="pageIntro"><p>We read every email that comes to this inbox. If something on the site is wrong, unclear, or missing, tell us and we will look at it.</p></div>
 <div class="card">
 <p><strong>Email us at</strong></p>
-<p><a class="email" href="mailto:contact@sra.com">contact@sra.com</a></p>
+<p><a data-sra-email class="email" href="mailto:contact@sra.com">contact@sra.com</a></p>
 <p>Please include the course name in your email, so we can find it fast.</p>
 </div>
+<h2>Send us a message</h2>
+<form id="contactForm" novalidate style="margin:20px 0 8px">
+<p><label for="cfName"><strong>Your name</strong></label><br><input id="cfName" type="text" required style="width:100%;padding:12px;border:1px solid #d0d5dd;border-radius:8px;font-size:16px;margin-top:6px"></p>
+<p><label for="cfEmail"><strong>Your email</strong></label><br><input id="cfEmail" type="email" required style="width:100%;padding:12px;border:1px solid #d0d5dd;border-radius:8px;font-size:16px;margin-top:6px"></p>
+<p><label for="cfMessage"><strong>Message</strong></label><br><textarea id="cfMessage" rows="5" required style="width:100%;padding:12px;border:1px solid #d0d5dd;border-radius:8px;font-size:16px;margin-top:6px"></textarea></p>
+<p><button id="cfBtn" type="submit" style="background:#1865f2;color:#fff;border:0;padding:12px 22px;border-radius:8px;font-size:16px;font-weight:700;cursor:pointer">Send message</button></p>
+<p id="cfResult" style="display:none;font-weight:600" role="status"></p>
+</form>
 <h2>What you can email us about</h2>
 <ul>
 <li>A course link that does not open, or opens the wrong course.</li>
@@ -82,22 +90,85 @@ footer h3{font-size:14px;text-transform:uppercase;letter-spacing:.06em;margin-bo
 <footer>
 <div class="foot">
 <div>
-<h3>Syeda's Research Academy</h3>
-<a href="/">Home</a>
+<h3 data-sra-site-name>Syeda's Research Academy</h3>
+<a data-nav="home" href="/">Home</a>
 <a href="/">Browse free courses</a>
 </div>
 <div>
 <h3>Site</h3>
-<a href="/about">About</a>
-<a href="/contact">Contact</a>
-<a href="/terms-and-conditions">Terms and Conditions</a>
+<a data-nav="about" href="/about">About</a>
+<a data-nav="contact" href="/contact">Contact</a>
+<a data-nav="terms" href="/terms-and-conditions">Terms and Conditions</a>
 </div>
 <div>
 <h3>Contact</h3>
-<a href="mailto:contact@sra.com">contact@sra.com</a>
+<a data-sra-email href="mailto:contact@sra.com">contact@sra.com</a>
 </div>
 </div>
-<p class="copy">© 2026 Syeda's Research Academy. Free courses belong to their original universities and platforms.</p>
+<p class="copy" data-sra-footer>© 2026 Syeda's Research Academy. Free courses belong to their original universities and platforms.</p>
 </footer>
+
+<script>
+(function(){
+  "use strict";
+  var SUPABASE_URL="https://geiyfgakhlxlcsuzqvoi.supabase.co";
+  var SUPABASE_ANON_KEY="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImdlaXlmZ2FraGx4bGNzdXpxdm9pIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc5MzczNDQsImV4cCI6MjExMzUxMzM0NH0.Mr_sH-Ipf6M1Ewu6fs3uCHHzq36HCX34ot3nOWqECd0";
+  var PAGE_KEY="page_contact", SEO_PREFIX="contact";
+  function setText(sel,text){if(!text)return;document.querySelectorAll(sel).forEach(function(n){n.textContent=text;});}
+  function setMeta(sel,value){if(!value)return;var n=document.querySelector(sel);if(n)n.setAttribute("content",value);}
+  function applyBody(text){
+    var box=document.getElementById("pageIntro");if(!box||!text)return;
+    box.textContent="";
+    text.split(/\n\s*\n/).forEach(function(part){
+      var p=document.createElement("p");p.textContent=part.trim();if(p.textContent)box.appendChild(p);
+    });
+  }
+  fetch(SUPABASE_URL+"/rest/v1/site_content?select=key,value",{headers:{apikey:SUPABASE_ANON_KEY,Authorization:"Bearer "+SUPABASE_ANON_KEY}})
+  .then(function(r){if(!r.ok)throw new Error("content");return r.json();})
+  .then(function(rows){
+    var c={};(rows||[]).forEach(function(r){c[r.key]=r.value||{};});
+    var page=c[PAGE_KEY]||{}, seo=c.seo_settings||{}, site=c.site_settings||{}, nav=c.navigation||{}, media=c.media||{};
+    if(seo[SEO_PREFIX+"Title"])document.title=seo[SEO_PREFIX+"Title"];
+    setMeta('meta[name="description"]',seo[SEO_PREFIX+"Meta"]);
+    setMeta('meta[property="og:title"]',seo[SEO_PREFIX+"Title"]);
+    setMeta('meta[property="og:description"]',seo[SEO_PREFIX+"Meta"]);
+    setMeta('meta[name="twitter:title"]',seo[SEO_PREFIX+"Title"]);
+    setMeta('meta[name="twitter:description"]',seo[SEO_PREFIX+"Meta"]);
+    setText("#pageEyebrow",page.title);
+    setText("#pageHeading",page.heading);
+    applyBody(page.body);
+    setText('[data-nav="browse"]',page.buttonText||nav.browseLabel);
+    setText("[data-sra-site-name]",site.siteName);
+    setText("[data-sra-footer]",site.footerText);
+    if(site.contactEmail){
+      document.querySelectorAll("[data-sra-email]").forEach(function(a){a.textContent=site.contactEmail;a.href="mailto:"+site.contactEmail;});
+    }
+    var labels={about:nav.aboutLabel,contact:nav.contactLabel,terms:nav.termsLabel,home:nav.homeLabel,browse:nav.browseLabel};
+    var urls={about:nav.aboutUrl,contact:nav.contactUrl,terms:nav.termsUrl};
+    Object.keys(labels).forEach(function(k){if(k!=="browse")setText('[data-nav="'+k+'"]',labels[k]);});
+    Object.keys(urls).forEach(function(k){if(urls[k])document.querySelectorAll('[data-nav="'+k+'"]').forEach(function(a){a.href=urls[k];});});
+    if(media.logoUrl)document.querySelectorAll("[data-sra-logo]").forEach(function(img){img.src=media.logoUrl;});
+    if(media.faviconUrl)document.querySelectorAll('link[rel="icon"]').forEach(function(l){l.href=media.faviconUrl;});
+  }).catch(function(){});
+  var form=document.getElementById("contactForm");
+  if(form){
+    form.addEventListener("submit",function(e){
+      e.preventDefault();
+      var name=document.getElementById("cfName").value.trim();
+      var email=document.getElementById("cfEmail").value.trim();
+      var message=document.getElementById("cfMessage").value.trim();
+      var out=document.getElementById("cfResult"), btn=document.getElementById("cfBtn");
+      function say(t,ok){out.textContent=t;out.style.color=ok?"#0f7a3d":"#b42318";out.style.display="block";}
+      if(!name||!email||!message){say("Please fill your name, email, and message.",false);return;}
+      if(email.indexOf("@")===-1){say("Please enter a valid email address.",false);return;}
+      btn.disabled=true;btn.textContent="Sending...";
+      fetch(SUPABASE_URL+"/rest/v1/messages",{method:"POST",headers:{apikey:SUPABASE_ANON_KEY,Authorization:"Bearer "+SUPABASE_ANON_KEY,"Content-Type":"application/json",Prefer:"return=minimal"},body:JSON.stringify({name:name,email:email,message:message})})
+      .then(function(r){if(!r.ok)throw new Error("send");form.reset();say("Message sent. Thank you, we will reply to your email.",true);})
+      .catch(function(){say("Message could not be sent. Please email us directly instead.",false);})
+      .then(function(){btn.disabled=false;btn.textContent="Send message";});
+    });
+  }
+})();
+</script>
 </body>
 </html>
