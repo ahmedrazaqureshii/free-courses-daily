@@ -1294,6 +1294,7 @@ function startCourses(list){
   buildExplore();
   buildFooterSources();
   renderLists();
+  applyUrlParams();
   apply();
   document.getElementById("clearBtn").addEventListener("click", clearAll);
 }
@@ -1714,6 +1715,36 @@ window.filterByCareer = function(career){
 window.filterByUni = window.filterBySource;
 window.filterByPlatform = window.filterBySource;
 
+// The same header sits on the About, Contact and Terms pages, so its
+// search box and Explore menu arrive here as URL params:
+// /?q=keyword fills the search box and filters the list, and
+// /?career=Software%20Engineer selects that career filter.
+function urlParamValues(name){
+  try { return new URLSearchParams(window.location.search).getAll(name); }
+  catch(e){ return []; }
+}
+function fillSearchFromUrl(){
+  const q = (urlParamValues("q")[0] || "").trim();
+  if(!q) return "";
+  document.getElementById("searchInput").value = q;
+  document.getElementById("searchInputMobile").value = q;
+  return q;
+}
+function applyUrlParams(){
+  const q = fillSearchFromUrl();
+  const wanted = [];
+  urlParamValues("career").forEach(v=>v.split(",").forEach(part=>{
+    const name = part.trim().toLowerCase();
+    const match = CAREERS.find(c=>c.toLowerCase() === name);
+    if(match && wanted.indexOf(match) < 0) wanted.push(match);
+  }));
+  if(wanted.length) state.careers = new Set(wanted);
+  if(!q && !wanted.length) return;
+  shown = 24;
+  syncAllDropdowns();
+  setTimeout(scrollToCourses, 60);
+}
+
 // Explore dropdown in the header: careers and sources
 function buildExplore(){
   const panel = document.getElementById("explorePanel");
@@ -1923,6 +1954,8 @@ searchMain.addEventListener("input", ()=>{ searchMobile.value = searchMain.value
 searchMobile.addEventListener("input", ()=>{ searchMain.value = searchMobile.value; shown = 24; apply(); });
 searchMain.addEventListener("keydown", e=>{ if(e.key === "Enter"){ e.preventDefault(); scrollToCourses(); } });
 searchMobile.addEventListener("keydown", e=>{ if(e.key === "Enter"){ e.preventDefault(); scrollToCourses(); } });
+// Show a ?q= keyword in the search box right away, before courses load.
+fillSearchFromUrl();
 document.getElementById("announceClose").addEventListener("click", ()=>{
   announceClosed = true;
   document.getElementById("announceBar").style.display = "none";
