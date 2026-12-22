@@ -644,16 +644,16 @@ section[id],div[id]{scroll-margin-top:92px}
   .mobile-search{display:none}
 }
 /* Phone only: no Browse courses button, and Home / About / Contact
-   sit behind a Menu dropdown. Brand + Menu on row 1, Explore + search
-   on row 2. Desktop and tablet keep the inline menu and the button. */
+   sit behind a hamburger menu. Brand + hamburger on row 1, Explore +
+   search on row 2. Desktop and tablet keep the inline menu and button. */
 @media(max-width:700px){
   .header-in{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"brand right" "left left";gap:10px 14px;padding:12px 0}
   .brand .brand-name{font-size:17px}
   .header-right{justify-self:end;width:auto;position:relative;flex-wrap:nowrap}
   .header-right .btn{display:none}
-  .menu-btn{display:inline-flex;align-items:center;gap:6px;background:#fff;border:1px solid var(--line);border-radius:8px;font-weight:900;font-size:15.5px;color:var(--ink);cursor:pointer;min-height:46px;padding:10px 16px}
-  .menu-btn .chev{transition:transform .18s}
-  .menu-btn[aria-expanded="true"] .chev{transform:rotate(180deg)}
+  .menu-btn{display:inline-flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;background:#fff;border:1px solid var(--line);border-radius:8px;color:var(--ink);cursor:pointer;width:46px;height:46px;min-height:46px;padding:0;flex-shrink:0}
+  .menu-btn span{display:block;width:22px;height:2.5px;background:var(--ink);border-radius:2px}
+  .menu-btn[aria-expanded="true"]{background:var(--lav2);border-color:#b9bfff}
   .menu-links{display:none;position:absolute;top:calc(100% + 8px);right:0;z-index:80;min-width:210px;background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:0 14px 36px rgba(20,22,60,.18);padding:8px;flex-direction:column;align-items:stretch;gap:2px}
   .menu-links.open{display:flex}
   .menu-links a.plain{display:flex;min-height:48px;padding:10px 12px;border-radius:8px;font-size:15.5px}
@@ -874,7 +874,7 @@ footer{background:#000;color:#fff;margin-top:0}
         <span class="brand-name" id="brandName">Free Courses Daily</span>
       </a>
       <nav class="header-right" aria-label="Main">
-        <button class="menu-btn" id="menuBtn" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="menuPanel">Menu <svg class="chev" width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6 9l6 6 6-6" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+        <button class="menu-btn" id="menuBtn" type="button" aria-label="Open menu" aria-haspopup="true" aria-expanded="false" aria-controls="menuPanel"><span aria-hidden="true"></span><span aria-hidden="true"></span><span aria-hidden="true"></span></button>
         <div class="menu-links" id="menuPanel">
           <a class="plain" href="/" id="navHome">Home</a>
           <a class="plain" href="/about" id="navAbout">About</a>
@@ -1936,7 +1936,7 @@ document.querySelectorAll("[data-scroll]").forEach(el=>el.addEventListener("clic
 if(window.location.hash){
   history.replaceState(null, "", window.location.pathname + window.location.search);
 }
-// Phone Menu dropdown: tap to open Home / About / Contact, tap again,
+// Phone hamburger menu: tap to open Home / About / Contact, tap again,
 // tap outside, press Escape, or pick a link to close. The button and
 // panel only show at phone width, desktop keeps the inline menu.
 (function(){
@@ -1946,11 +1946,13 @@ if(window.location.hash){
   function closeMenu(){
     menuPanel.classList.remove("open");
     menuBtn.setAttribute("aria-expanded", "false");
+    menuBtn.setAttribute("aria-label", "Open menu");
   }
   menuBtn.addEventListener("click", e=>{
     e.stopPropagation();
     const open = menuPanel.classList.toggle("open");
     menuBtn.setAttribute("aria-expanded", open ? "true" : "false");
+    menuBtn.setAttribute("aria-label", open ? "Close menu" : "Open menu");
   });
   menuPanel.addEventListener("click", e=>{
     if(e.target.closest("a")) closeMenu();
