@@ -50,19 +50,19 @@ footer h3{font-size:14px;text-transform:uppercase;letter-spacing:.06em;margin-bo
 </head>
 <body>
 <header>
-<a class="brand" href="/"><img src="/logo.png?v=2" alt="Syeda's Research Academy logo"><span>Syeda's Research Academy</span></a>
+<a class="brand" href="/"><img data-sra-logo src="/logo.png?v=2" alt="Syeda's Research Academy logo"><span data-sra-site-name>Syeda's Research Academy</span></a>
 <nav>
-<a href="/about">About</a>
-<a href="/contact">Contact</a>
-<a href="/terms-and-conditions">Terms and Conditions</a>
-<a class="btn" href="/">Browse courses</a>
+<a data-nav="about" href="/about">About</a>
+<a data-nav="contact" href="/contact">Contact</a>
+<a data-nav="terms" href="/terms-and-conditions">Terms and Conditions</a>
+<a data-nav="browse" class="btn" href="/">Browse courses</a>
 </nav>
 </header>
 <main>
-<p class="eyebrow">About us</p>
-<h1>Free short courses, in one simple list.</h1>
-<p>Syeda's Research Academy started with a simple problem. Free courses are everywhere, on Google, Udemy, Coursera, Stanford, Oxford and Harvard, but finding the right one takes too long. A student who wants to learn one skill ends up opening ten websites, reading long pages, and still not knowing which course is free, which one is short, and which one fits their career.</p>
-<p>So we built one list. Every course on this site is free to start, and every course is under 3 months, so you can actually finish what you start. You filter by career, source, level, or duration with the dropdown filters, pick a course, and the button opens the course on the original site, where you sign up and learn.</p>
+<p class="eyebrow" id="pageEyebrow">About us</p>
+<h1 id="pageHeading">Free short courses, in one simple list.</h1>
+<div id="pageIntro"><p>Syeda's Research Academy started with a simple problem. Free courses are everywhere, on Google, Udemy, Coursera, Stanford, Oxford and Harvard, but finding the right one takes too long. A student who wants to learn one skill ends up opening ten websites, reading long pages, and still not knowing which course is free, which one is short, and which one fits their career.</p>
+<p>So we built one list. Every course on this site is free to start, and every course is under 3 months, so you can actually finish what you start. You filter by career, source, level, or duration with the dropdown filters, pick a course, and the button opens the course on the original site, where you sign up and learn.</p></div>
 <h2>What we do</h2>
 <ul class="checks">
 <li>We collect free, short courses from Google, Udemy, Coursera, Stanford, Oxford and Harvard.</li>
@@ -75,27 +75,90 @@ footer h3{font-size:14px;text-transform:uppercase;letter-spacing:.06em;margin-bo
 <p>We are also not part of Google, Udemy, Coursera, Stanford, Oxford, or Harvard. We simply point you to their free courses in one place, so you spend your time learning instead of searching.</p>
 <h2>Who this is for</h2>
 <p>This site is for students and working people who want a real skill without a long commitment. A future pharmacist, psychiatrist, surgeon, AI engineer, software engineer, or data scientist can open the career filter, see the free courses for that path, and start today. One short course will not change your life on its own. But finishing one, then the next, is how real progress starts.</p>
-<p>Questions about a course, or a free course you think we should add? Write to us at <a href="mailto:contact@sra.com">contact@sra.com</a>.</p>
+<p>Questions about a course, or a free course you think we should add? Write to us at <a data-sra-email href="mailto:contact@sra.com">contact@sra.com</a>.</p>
 </main>
 <footer>
 <div class="foot">
 <div>
-<h3>Syeda's Research Academy</h3>
-<a href="/">Home</a>
+<h3 data-sra-site-name>Syeda's Research Academy</h3>
+<a data-nav="home" href="/">Home</a>
 <a href="/">Browse free courses</a>
 </div>
 <div>
 <h3>Site</h3>
-<a href="/about">About</a>
-<a href="/contact">Contact</a>
-<a href="/terms-and-conditions">Terms and Conditions</a>
+<a data-nav="about" href="/about">About</a>
+<a data-nav="contact" href="/contact">Contact</a>
+<a data-nav="terms" href="/terms-and-conditions">Terms and Conditions</a>
 </div>
 <div>
 <h3>Contact</h3>
-<a href="mailto:contact@sra.com">contact@sra.com</a>
+<a data-sra-email href="mailto:contact@sra.com">contact@sra.com</a>
 </div>
 </div>
-<p class="copy">© 2026 Syeda's Research Academy. Free courses belong to their original universities and platforms.</p>
+<p class="copy" data-sra-footer>© 2026 Syeda's Research Academy. Free courses belong to their original universities and platforms.</p>
 </footer>
+
+<script>
+(function(){
+  "use strict";
+  var SUPABASE_URL="https://geiyfgakhlxlcsuzqvoi.supabase.co";
+  var SUPABASE_ANON_KEY="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImdlaXlmZ2FraGx4bGNzdXpxdm9pIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc5MzczNDQsImV4cCI6MjExMzUxMzM0NH0.Mr_sH-Ipf6M1Ewu6fs3uCHHzq36HCX34ot3nOWqECd0";
+  var PAGE_KEY="page_about", SEO_PREFIX="about";
+  function setText(sel,text){if(!text)return;document.querySelectorAll(sel).forEach(function(n){n.textContent=text;});}
+  function setMeta(sel,value){if(!value)return;var n=document.querySelector(sel);if(n)n.setAttribute("content",value);}
+  function applyBody(text){
+    var box=document.getElementById("pageIntro");if(!box||!text)return;
+    box.textContent="";
+    text.split(/\n\s*\n/).forEach(function(part){
+      var p=document.createElement("p");p.textContent=part.trim();if(p.textContent)box.appendChild(p);
+    });
+  }
+  fetch(SUPABASE_URL+"/rest/v1/site_content?select=key,value",{headers:{apikey:SUPABASE_ANON_KEY,Authorization:"Bearer "+SUPABASE_ANON_KEY}})
+  .then(function(r){if(!r.ok)throw new Error("content");return r.json();})
+  .then(function(rows){
+    var c={};(rows||[]).forEach(function(r){c[r.key]=r.value||{};});
+    var page=c[PAGE_KEY]||{}, seo=c.seo_settings||{}, site=c.site_settings||{}, nav=c.navigation||{}, media=c.media||{};
+    if(seo[SEO_PREFIX+"Title"])document.title=seo[SEO_PREFIX+"Title"];
+    setMeta('meta[name="description"]',seo[SEO_PREFIX+"Meta"]);
+    setMeta('meta[property="og:title"]',seo[SEO_PREFIX+"Title"]);
+    setMeta('meta[property="og:description"]',seo[SEO_PREFIX+"Meta"]);
+    setMeta('meta[name="twitter:title"]',seo[SEO_PREFIX+"Title"]);
+    setMeta('meta[name="twitter:description"]',seo[SEO_PREFIX+"Meta"]);
+    setText("#pageEyebrow",page.title);
+    setText("#pageHeading",page.heading);
+    applyBody(page.body);
+    setText('[data-nav="browse"]',page.buttonText||nav.browseLabel);
+    setText("[data-sra-site-name]",site.siteName);
+    setText("[data-sra-footer]",site.footerText);
+    if(site.contactEmail){
+      document.querySelectorAll("[data-sra-email]").forEach(function(a){a.textContent=site.contactEmail;a.href="mailto:"+site.contactEmail;});
+    }
+    var labels={about:nav.aboutLabel,contact:nav.contactLabel,terms:nav.termsLabel,home:nav.homeLabel,browse:nav.browseLabel};
+    var urls={about:nav.aboutUrl,contact:nav.contactUrl,terms:nav.termsUrl};
+    Object.keys(labels).forEach(function(k){if(k!=="browse")setText('[data-nav="'+k+'"]',labels[k]);});
+    Object.keys(urls).forEach(function(k){if(urls[k])document.querySelectorAll('[data-nav="'+k+'"]').forEach(function(a){a.href=urls[k];});});
+    if(media.logoUrl)document.querySelectorAll("[data-sra-logo]").forEach(function(img){img.src=media.logoUrl;});
+    if(media.faviconUrl)document.querySelectorAll('link[rel="icon"]').forEach(function(l){l.href=media.faviconUrl;});
+  }).catch(function(){});
+  var form=document.getElementById("contactForm");
+  if(form){
+    form.addEventListener("submit",function(e){
+      e.preventDefault();
+      var name=document.getElementById("cfName").value.trim();
+      var email=document.getElementById("cfEmail").value.trim();
+      var message=document.getElementById("cfMessage").value.trim();
+      var out=document.getElementById("cfResult"), btn=document.getElementById("cfBtn");
+      function say(t,ok){out.textContent=t;out.style.color=ok?"#0f7a3d":"#b42318";out.style.display="block";}
+      if(!name||!email||!message){say("Please fill your name, email, and message.",false);return;}
+      if(email.indexOf("@")===-1){say("Please enter a valid email address.",false);return;}
+      btn.disabled=true;btn.textContent="Sending...";
+      fetch(SUPABASE_URL+"/rest/v1/messages",{method:"POST",headers:{apikey:SUPABASE_ANON_KEY,Authorization:"Bearer "+SUPABASE_ANON_KEY,"Content-Type":"application/json",Prefer:"return=minimal"},body:JSON.stringify({name:name,email:email,message:message})})
+      .then(function(r){if(!r.ok)throw new Error("send");form.reset();say("Message sent. Thank you, we will reply to your email.",true);})
+      .catch(function(){say("Message could not be sent. Please email us directly instead.",false);})
+      .then(function(){btn.disabled=false;btn.textContent="Send message";});
+    });
+  }
+})();
+</script>
 </body>
 </html>
