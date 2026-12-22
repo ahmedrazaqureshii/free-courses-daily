@@ -44,6 +44,10 @@
   .login-logo{width:82px;height:82px;object-fit:contain}
   .hamburger{display:none;background:none;border:1px solid rgba(255,255,255,.45);color:#fff;border-radius:8px;padding:6px 10px;font-size:1.1rem;line-height:1}
   .info-card{background:#fff;border:1px solid #e3e8f0;border-radius:12px;padding:20px;height:100%}
+  .edit-card{background:#fff;border:1px solid #e3e8f0;border-radius:12px;padding:20px;height:100%}
+  .edit-card textarea{min-height:110px}
+  .media-preview{width:96px;height:96px;object-fit:contain;border:1px solid #e3e8f0;border-radius:10px;background:#fff;padding:6px}
+  .message-card{background:#fff;border:1px solid #e3e8f0;border-radius:12px;padding:18px;margin-bottom:12px;overflow-wrap:anywhere}
   .cover-chip{display:inline-flex;gap:8px;align-items:center;background:#eef3fb;border-radius:999px;padding:7px 13px;margin:4px;font-size:.9rem}
   @media(max-width:900px){
     .hamburger{display:block}
@@ -175,71 +179,50 @@
     </section>
 
     <section data-panel="pages" class="d-none">
-      <h2 class="h2 mb-3">Pages</h2>
+      <h2 class="h2 mb-1">Pages</h2>
+      <p class="text-muted mb-3">Edit page text here. Save, then the live page updates from Supabase. Blank line makes a new paragraph.</p>
       <div class="row g-3" id="pagesGrid"></div>
-      <p class="text-muted mt-3">Pages are edited in code by Muse. View page links open the live page.</p>
     </section>
 
     <section data-panel="media" class="d-none">
       <h2 class="h2 mb-3">Media</h2>
-      <div class="info-card">
-        <p class="text-muted">Course cover topics in use, with real course counts from your data.</p>
-        <div id="mediaGrid"></div>
+      <div class="row g-3">
+        <div class="col-12 col-lg-6"><div class="edit-card"><h3 class="h4">Logo, favicon and hero image</h3><div id="mediaEditor"></div></div></div>
+        <div class="col-12 col-lg-6"><div class="info-card"><h3 class="h4">Course cover topics in use</h3><p class="text-muted">Real course counts from your data. Change a course cover in Courses, Edit.</p><div id="mediaGrid"></div></div></div>
       </div>
     </section>
 
     <section data-panel="navigation" class="d-none">
-      <h2 class="h2 mb-3">Navigation</h2>
-      <div class="row g-3">
-        <div class="col-12 col-md-6"><div class="info-card"><h3 class="h4">Header links</h3><ul class="list-unstyled mb-0" id="navHeader"></ul></div></div>
-        <div class="col-12 col-md-6"><div class="info-card"><h3 class="h4">Footer links</h3><ul class="list-unstyled mb-0" id="navFooter"></ul></div></div>
-      </div>
-      <p class="text-muted mt-3">All links use clean URLs. No hashtag pages.</p>
+      <h2 class="h2 mb-1">Navigation</h2>
+      <p class="text-muted mb-3">Edit menu labels and page URLs. Clean URLs only, no hashtag pages.</p>
+      <div class="edit-card" id="navigationEditor"></div>
     </section>
 
     <section data-panel="settings" class="d-none">
       <h2 class="h2 mb-3">Site settings</h2>
-      <div class="row g-3">
-        <div class="col-12 col-md-6"><div class="info-card"><div class="text-muted">Site name</div><div class="h4 mb-0">Syeda's Research Academy</div></div></div>
-        <div class="col-12 col-md-6"><div class="info-card"><div class="text-muted">Contact email</div><div class="h4 mb-0">contact@sra.com</div></div></div>
-        <div class="col-12 col-md-6"><div class="info-card"><div class="text-muted">Domain</div><div class="h4 mb-0">syedaresearchacademy.vercel.app</div></div></div>
-        <div class="col-12 col-md-6"><div class="info-card d-flex align-items-center gap-3"><img src="/logo.png?v=2" alt="SRA logo" style="width:64px;height:64px;object-fit:contain" /><div><div class="text-muted">Logo</div><div class="fw-bold">Transparent SRA logo</div></div></div></div>
-      </div>
-      <p class="text-muted mt-3">Settings are in code. Ask Muse to change them, then the code is pushed and the site updates.</p>
+      <div class="edit-card" id="settingsEditor"></div>
     </section>
 
     <section data-panel="seo" class="d-none">
-      <h2 class="h2 mb-3">SEO settings</h2>
-      <div class="info-card">
-        <div class="mb-3"><div class="text-muted">Home title</div><div class="fw-bold">Free Short Courses Online | Syeda's Research Academy</div></div>
-        <div class="mb-3"><div class="text-muted">Meta description</div><div>Find free short courses online under 3 months from Coursera, Udemy, Harvard, Stanford, Oxford and Google. Filter by career, level and source, then start free.</div></div>
-        <div class="mb-3"><div class="text-muted">Canonical</div><div>https://syedaresearchacademy.vercel.app/</div></div>
-        <div class="mb-3"><div class="text-muted">Schema</div><div>Organization, WebSite, WebPage, ItemList of courses, FAQPage, BreadcrumbList on separate pages</div></div>
-        <div class="btn-list">
-          <a class="btn btn-outline-primary" href="/sitemap.xml" target="_blank" rel="noopener">Open sitemap.xml</a>
-          <a class="btn btn-outline-primary" href="/robots.txt" target="_blank" rel="noopener">Open robots.txt</a>
-        </div>
-      </div>
-      <p class="text-muted mt-3">SEO settings are in code, read only here.</p>
+      <h2 class="h2 mb-1">SEO settings</h2>
+      <p class="text-muted mb-3">Edit titles and meta descriptions. Live pages apply them on load. Search engines may take time to pick up changes, static defaults remain in code.</p>
+      <div class="edit-card" id="seoEditor"></div>
+      <div class="info-card mt-3"><div class="mb-2"><span class="text-muted">Canonical:</span> https://syedaresearchacademy.vercel.app/</div><div class="mb-3"><span class="text-muted">Schema:</span> Organization, WebSite, WebPage, ItemList of courses, FAQPage, BreadcrumbList</div><div class="btn-list"><a class="btn btn-outline-primary" href="/sitemap.xml" target="_blank" rel="noopener">Open sitemap.xml</a><a class="btn btn-outline-primary" href="/robots.txt" target="_blank" rel="noopener">Open robots.txt</a></div></div>
     </section>
 
     <section data-panel="users" class="d-none">
       <h2 class="h2 mb-3">Users</h2>
-      <div class="card"><div class="table-responsive"><table class="table table-vcenter card-table">
-        <thead><tr><th>User</th><th>Role</th><th>Access</th></tr></thead>
-        <tbody><tr><td class="fw-bold">ahmedrqureshi04@gmail.com</td><td><span class="badge bg-green-lt">Admin</span></td><td>Add, edit, and delete courses</td></tr></tbody>
-      </table></div></div>
-      <p class="text-muted mt-3">One admin user only. Everyone else can read courses on the public site, nobody else can change them.</p>
+      <div class="row g-3">
+        <div class="col-12 col-lg-6"><div class="card"><div class="table-responsive"><table class="table table-vcenter card-table"><thead><tr><th>User</th><th>Role</th><th>Access</th></tr></thead><tbody><tr><td class="fw-bold" id="adminEmailCell">ahmedrqureshi04@gmail.com</td><td><span class="badge bg-green-lt">Admin</span></td><td>Full edit access on all sections</td></tr></tbody></table></div><div class="card-body text-muted">Only this email has write access. Everyone else can read the public site, nobody else can change it.</div></div></div>
+        <div class="col-12 col-lg-6"><div class="edit-card"><h3 class="h4">Change password</h3><form id="passwordForm" novalidate><div class="mb-3"><label class="form-label" for="newPassword">New password</label><input id="newPassword" type="password" class="form-control" autocomplete="new-password" minlength="8" required /></div><div class="mb-3"><label class="form-label" for="confirmPassword">Confirm new password</label><input id="confirmPassword" type="password" class="form-control" autocomplete="new-password" minlength="8" required /></div><button class="btn btn-primary" type="submit" id="passwordBtn">Change password</button><div id="passwordMessage" class="alert mt-3 d-none" role="alert"></div></form></div></div>
+      </div>
     </section>
 
     <section data-panel="messages" class="d-none">
-      <h2 class="h2 mb-3">Messages</h2>
-      <div class="info-card">
-        <h3 class="h4">Messages come to your email</h3>
-        <p class="text-muted">Visitors contact you at contact@sra.com from the Contact page. There is no inbox inside this dashboard.</p>
-        <a class="btn btn-primary" href="mailto:contact@sra.com">Email contact@sra.com</a>
-        <a class="btn btn-outline-primary" href="/contact" target="_blank" rel="noopener">View Contact page</a>
-      </div>
+      <div class="d-flex flex-wrap align-items-center gap-2 mb-3"><h2 class="h2 mb-0">Messages</h2><button class="btn btn-outline-secondary btn-sm ms-auto" type="button" id="messagesRefresh">Refresh</button></div>
+      <p class="text-muted">Messages sent from the Contact page form land here, newest first.</p>
+      <div id="messagesMessage" class="alert mt-3 d-none" role="alert"></div>
+      <div id="messagesList"></div>
     </section>
 
     <section data-panel="analytics" class="d-none">
@@ -250,7 +233,7 @@
         <div class="col-12 col-lg-6"><div class="info-card"><h3 class="h4">By career</h3><div id="analyticsCareer"></div></div></div>
         <div class="col-12 col-lg-6"><div class="info-card"><h3 class="h4">Newest 5 courses</h3><ol class="mb-0" id="newestList"></ol></div></div>
       </div>
-      <p class="text-muted mt-3">Real course numbers from Supabase. Visitor analytics will come from Google Search Console and Analytics once connected.</p>
+      <p class="text-muted mt-3">Analytics numbers come from real course data and cannot be edited, that is honest. Everything else in this dashboard is editable. Visitor analytics will come from Google Search Console and Analytics once connected.</p>
     </section>
 
   </main>
@@ -497,18 +480,95 @@
     el("sidebar").classList.remove("open");
     window.scrollTo(0,0);
   }
+
+  var CONTENT_DEFAULTS = {
+    page_home:{title:"Free courses",heading:"Free courses from the best places, in one place.",body:"Free short courses from Google, Udemy, Coursera, Stanford, Oxford and Harvard. All under 3 months. Pick one and start learning.",buttonText:"Start learning"},
+    page_about:{title:"About us",heading:"Free short courses, in one simple list.",body:"Syeda's Research Academy started with a simple problem. Free courses are everywhere, on Google, Udemy, Coursera, Stanford, Oxford and Harvard, but finding the right one takes too long. A student who wants to learn one skill ends up opening ten websites, reading long pages, and still not knowing which course is free, which one is short, and which one fits their career.\n\nSo we built one list. Every course on this site is free to start, and every course is under 3 months, so you can actually finish what you start. You filter by career, source, level, or duration with the dropdown filters, pick a course, and the button opens the course on the original site, where you sign up and learn.",buttonText:"Browse courses"},
+    page_contact:{title:"Contact",heading:"Questions about a course?",body:"We read every email that comes to this inbox. If something on the site is wrong, unclear, or missing, tell us and we will look at it.",buttonText:"Browse courses"},
+    page_terms:{title:"Terms and Conditions",heading:"Terms and Conditions",body:"Welcome to Syeda's Research Academy. By using this website, you agree to these Terms and Conditions. If you do not agree with them, please do not use the site.",buttonText:"Browse courses"},
+    media:{logoUrl:"/logo.png?v=2",faviconUrl:"/favicon.png?v=2",heroImageUrl:""},
+    navigation:{exploreLabel:"Explore",aboutLabel:"About",contactLabel:"Contact",browseLabel:"Browse courses",homeLabel:"Home",termsLabel:"Terms and Conditions",aboutUrl:"/about",contactUrl:"/contact",termsUrl:"/terms-and-conditions"},
+    site_settings:{siteName:"Syeda's Research Academy",contactEmail:"contact@sra.com",announcementText:"Every course on this list is free to start and under 3 months. Browse courses.",footerText:"© 2026 Syeda's Research Academy. Free courses belong to their original universities and platforms."},
+    seo_settings:{homeTitle:"Free Short Courses Online | Syeda's Research Academy",homeMeta:"Find free short courses online under 3 months from Coursera, Udemy, Harvard, Stanford, Oxford and Google. Filter by career, level and source, then start free.",aboutTitle:"About Us | Syeda's Research Academy",aboutMeta:"Syeda's Research Academy collects free short courses from Google, Udemy, Coursera, Stanford, Oxford and Harvard in one simple list. Every course is under 3 months and links to the original site.",contactTitle:"Contact Us | Syeda's Research Academy",contactMeta:"Contact Syeda's Research Academy at contact@sra.com about a free course on our list, a broken course link, or a free short course you think we should add.",termsTitle:"Terms and Conditions | Syeda's Research Academy",termsMeta:"Terms and Conditions for Syeda's Research Academy, a free course list linking to courses on Google, Udemy, Coursera, Stanford, Oxford and Harvard."}
+  };
+  var siteContent = {};
+  function contentValue(key){return Object.assign({},CONTENT_DEFAULTS[key]||{},siteContent[key]||{});}
+  function fieldHtml(name,label,value,type){
+    if(type==="textarea")return '<div class="col-12"><label class="form-label">'+esc(label)+'</label><textarea class="form-control" name="'+esc(name)+'" rows="5">'+esc(value)+'</textarea></div>';
+    return '<div class="col-12 col-md-6"><label class="form-label">'+esc(label)+'</label><input class="form-control" name="'+esc(name)+'" value="'+esc(value)+'" /></div>';
+  }
+  function editorForm(key,fields,saveLabel){
+    var v=contentValue(key);
+    return '<form class="content-form" data-content-key="'+esc(key)+'" novalidate><div class="row g-3">'+
+      fields.map(function(f){return fieldHtml(f[0],f[1],v[f[0]]||"",f[2]);}).join("")+
+      '</div><div class="mt-3 d-flex flex-wrap gap-2 align-items-center"><button class="btn btn-primary" type="submit">'+esc(saveLabel||"Save changes")+'</button><span class="text-muted small">Saved to Supabase, live pages apply on load.</span></div></form>';
+  }
+  function renderEditors(){
+    var pages=[["page_home","Home","/"],["page_about","About","/about"],["page_contact","Contact","/contact"],["page_terms","Terms and Conditions","/terms-and-conditions"]];
+    el("pagesGrid").innerHTML=pages.map(function(p){
+      return '<div class="col-12 col-xl-6"><div class="edit-card"><div class="d-flex justify-content-between align-items-start gap-2"><div><h3 class="h4 mb-1">'+esc(p[1])+'</h3><div class="text-muted mb-3">'+esc(p[2])+'</div></div><span class="badge bg-green-lt">Live</span></div>'+
+      editorForm(p[0],[["title","Page title / eyebrow"],["heading","Heading"],["body","Intro / body text","textarea"],["buttonText","Button text"]],"Save "+p[1])+
+      '<a class="btn btn-outline-primary btn-sm mt-3" href="'+esc(p[2])+'" target="_blank" rel="noopener">View page</a></div></div>';
+    }).join("");
+    var m=contentValue("media");
+    el("mediaEditor").innerHTML=editorForm("media",[["logoUrl","Logo URL"],["faviconUrl","Favicon URL"],["heroImageUrl","Hero image URL, blank keeps current hero"]],"Save media")+
+      '<div class="d-flex flex-wrap gap-3 mt-3"><div><div class="text-muted small mb-1">Logo preview</div><img class="media-preview" alt="Logo preview" src="'+esc(m.logoUrl||"/logo.png?v=2")+'" /></div><div><div class="text-muted small mb-1">Favicon preview</div><img class="media-preview" alt="Favicon preview" src="'+esc(m.faviconUrl||"/favicon.png?v=2")+'" /></div>'+(m.heroImageUrl?'<div><div class="text-muted small mb-1">Hero preview</div><img class="media-preview" alt="Hero preview" src="'+esc(m.heroImageUrl)+'" /></div>':"")+"</div>";
+    el("navigationEditor").innerHTML=editorForm("navigation",[["exploreLabel","Explore label"],["aboutLabel","About label"],["contactLabel","Contact label"],["browseLabel","Browse courses label"],["homeLabel","Home label"],["termsLabel","Terms and Conditions label"],["aboutUrl","About URL"],["contactUrl","Contact URL"],["termsUrl","Terms URL"]],"Save navigation");
+    el("settingsEditor").innerHTML=editorForm("site_settings",[["siteName","Site name"],["contactEmail","Contact email"],["announcementText","Announcement bar text","textarea"],["footerText","Footer text","textarea"]],"Save site settings")+'<p class="text-muted mt-3 mb-0">Domain: syedaresearchacademy.vercel.app</p>';
+    el("seoEditor").innerHTML=editorForm("seo_settings",[["homeTitle","Home title"],["homeMeta","Home meta description","textarea"],["aboutTitle","About title"],["aboutMeta","About meta description","textarea"],["contactTitle","Contact title"],["contactMeta","Contact meta description","textarea"],["termsTitle","Terms title"],["termsMeta","Terms meta description","textarea"]],"Save SEO settings");
+  }
+  async function loadSiteContent(){
+    var result=await supabase.from("site_content").select("key,value");
+    if(result.error){toast("Could not load site content. "+result.error.message);}
+    else{siteContent={};(result.data||[]).forEach(function(r){siteContent[r.key]=r.value||{};});}
+    renderEditors();
+  }
+  async function saveContentForm(form){
+    var key=form.getAttribute("data-content-key"), value={};
+    form.querySelectorAll("[name]").forEach(function(n){value[n.name]=n.value.trim();});
+    var btn=form.querySelector('button[type="submit"]');btn.disabled=true;var old=btn.textContent;btn.textContent="Saving...";
+    var result=await supabase.from("site_content").upsert({key:key,value:value,updated_at:new Date().toISOString()},{onConflict:"key"});
+    btn.disabled=false;btn.textContent=old;
+    if(result.error){toast("Could not save "+key+". "+result.error.message);return;}
+    siteContent[key]=value;toast("Saved. Live pages will show the update on load.");
+    if(key==="media")renderEditors();
+  }
+  async function loadMessages(){
+    var box=el("messagesList");box.innerHTML='<p class="text-muted">Loading messages...</p>';
+    var result=await supabase.from("messages").select("*").order("created_at",{ascending:false});
+    if(result.error){box.innerHTML="";setAlert(el("messagesMessage"),"danger","Could not load messages. "+result.error.message);return;}
+    setAlert(el("messagesMessage"),"info","");
+    var rows=result.data||[];
+    if(!rows.length){box.innerHTML='<div class="info-card text-muted">No messages yet. Messages from the Contact page form will appear here.</div>';return;}
+    box.innerHTML=rows.map(function(m){
+      var when=m.created_at?new Date(m.created_at).toLocaleString():"";
+      return '<div class="message-card"><div class="d-flex flex-wrap gap-2 justify-content-between"><div><strong>'+esc(m.name||"No name")+'</strong> <a href="mailto:'+esc(m.email||"")+'">'+esc(m.email||"")+'</a><div class="text-muted small">'+esc(when)+'</div></div><button class="btn btn-sm btn-outline-danger" type="button" data-delete-message="'+esc(m.id)+'">Delete</button></div><p class="mb-0 mt-2" style="white-space:pre-wrap">'+esc(m.message||"")+"</p></div>";
+    }).join("");
+  }
+  async function deleteMessage(id){
+    if(!window.confirm("Delete this message?"))return;
+    var result=await supabase.from("messages").delete().eq("id",id);
+    if(result.error){toast("Could not delete message. "+result.error.message);return;}
+    toast("Message deleted.");loadMessages();
+  }
+  async function changePassword(event){
+    event.preventDefault();
+    var a=el("newPassword").value,b=el("confirmPassword").value;
+    if(a.length<8){setAlert(el("passwordMessage"),"danger","Password must be at least 8 characters.");return;}
+    if(a!==b){setAlert(el("passwordMessage"),"danger","Passwords do not match.");return;}
+    el("passwordBtn").disabled=true;el("passwordBtn").textContent="Changing...";
+    var result=await supabase.auth.updateUser({password:a});
+    el("passwordBtn").disabled=false;el("passwordBtn").textContent="Change password";
+    if(result.error){setAlert(el("passwordMessage"),"danger","Could not change password. "+result.error.message);return;}
+    el("newPassword").value="";el("confirmPassword").value="";
+    setAlert(el("passwordMessage"),"success","Password changed. Use the new password next login.");
+    toast("Password changed.");
+  }
   function renderStatic(){
     el("mainMenu").innerHTML=MENU.map(function(m){
       return '<button type="button" class="menu-btn'+(m[0]==="dashboard"?" active":"")+'" data-section="'+m[0]+'">'+ICONS[m[2]]+"<span>"+m[1]+"</span></button>";
     }).join("");
     document.querySelectorAll("[data-icon]").forEach(function(n){n.innerHTML=ICONS[n.getAttribute("data-icon")]||"";});
-    var pages=[["Home","/"],["About","/about"],["Contact","/contact"],["Terms and Conditions","/terms-and-conditions"]];
-    el("pagesGrid").innerHTML=pages.map(function(p){
-      return '<div class="col-12 col-md-6 col-lg-3"><div class="info-card"><div class="d-flex justify-content-between align-items-start"><h3 class="h4">'+p[0]+'</h3><span class="badge bg-green-lt">Live</span></div><div class="text-muted mb-3">'+p[1]+'</div><a class="btn btn-outline-primary btn-sm" href="'+p[1]+'" target="_blank" rel="noopener">View page</a></div></div>';
-    }).join("");
-    var nav=[["Home","/"],["About","/about"],["Contact","/contact"],["Terms and Conditions","/terms-and-conditions"],["Browse courses","/"]];
-    var navHtml=nav.map(function(n){return '<li class="py-2 border-bottom d-flex justify-content-between"><span>'+n[0]+'</span><a href="'+n[1]+'" target="_blank" rel="noopener">'+n[1]+"</a></li>";}).join("");
-    el("navHeader").innerHTML=navHtml;el("navFooter").innerHTML=navHtml;
   }
   function renderAuth(){
     show(el("loadingView"),false);
@@ -516,7 +576,7 @@
     show(el("dashboardView"),Boolean(currentUser));
     show(el("logoutBtn"),Boolean(currentUser));
     el("userEmail").textContent=currentUser?currentUser.email:"";
-    if(currentUser)loadCourses();
+    if(currentUser){el("adminEmailCell").textContent=currentUser.email;loadCourses();loadSiteContent();loadMessages();}
   }
   async function init(){
     renderStatic();
@@ -534,6 +594,10 @@
     });
     el("menuToggle").addEventListener("click",function(){el("sidebar").classList.toggle("open");});
     el("refreshBtn").addEventListener("click",loadCourses);
+    document.addEventListener("submit",function(e){if(e.target.classList&&e.target.classList.contains("content-form")){e.preventDefault();saveContentForm(e.target);}});
+    el("passwordForm").addEventListener("submit",changePassword);
+    el("messagesRefresh").addEventListener("click",loadMessages);
+    el("messagesList").addEventListener("click",function(e){var id=e.target.getAttribute("data-delete-message");if(id)deleteMessage(id);});
     el("searchInput").addEventListener("input",renderRows);
     el("logoutBtn").addEventListener("click",async function(){
       await supabase.auth.signOut();currentUser=null;courses=[];renderAuth();toast("Logged out.");
