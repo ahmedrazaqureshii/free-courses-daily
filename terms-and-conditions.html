@@ -46,19 +46,19 @@ footer h3{font-size:14px;text-transform:uppercase;letter-spacing:.06em;margin-bo
 </head>
 <body>
 <header>
-<a class="brand" href="/"><img src="/logo.png?v=2" alt="Syeda's Research Academy logo"><span>Syeda's Research Academy</span></a>
+<a class="brand" href="/"><img data-sra-logo src="/logo.png?v=2" alt="Syeda's Research Academy logo"><span data-sra-site-name>Syeda's Research Academy</span></a>
 <nav>
-<a href="/about">About</a>
-<a href="/contact">Contact</a>
-<a href="/terms-and-conditions">Terms and Conditions</a>
-<a class="btn" href="/">Browse courses</a>
+<a data-nav="about" href="/about">About</a>
+<a data-nav="contact" href="/contact">Contact</a>
+<a data-nav="terms" href="/terms-and-conditions">Terms and Conditions</a>
+<a data-nav="browse" class="btn" href="/">Browse courses</a>
 </nav>
 </header>
 <main>
-<p class="eyebrow">Terms and Conditions</p>
-<h1>Terms and Conditions</h1>
+<p class="eyebrow" id="pageEyebrow">Terms and Conditions</p>
+<h1 id="pageHeading">Terms and Conditions</h1>
 <p class="updated">Last updated: 22 December 2026</p>
-<p>Welcome to Syeda's Research Academy. By using this website, you agree to these Terms and Conditions. If you do not agree with them, please do not use the site.</p>
+<div id="pageIntro"><p>Welcome to Syeda's Research Academy. By using this website, you agree to these Terms and Conditions. If you do not agree with them, please do not use the site.</p></div>
 <h2>1. What this website is</h2>
 <p>Syeda's Research Academy is a free course list. We collect links to free, short courses offered by other organisations, including Google, Udemy, Coursera, Stanford, Oxford and Harvard, and we present them in one place with filters for career, source, level, and duration. Every course listed is under 3 months at the time we add it.</p>
 <p>We do not host course content on this website. We do not teach the courses, we do not enrol you in them, and we do not issue certificates. When you tap a course button, you leave our site and go to the original university or platform, where their own terms apply.</p>
@@ -77,27 +77,90 @@ footer h3{font-size:14px;text-transform:uppercase;letter-spacing:.06em;margin-bo
 <h2>8. Changes to these terms</h2>
 <p>We may update these Terms and Conditions as the site grows. The updated version will be posted on this page with a new date at the top. Using the site after an update means you accept the updated terms.</p>
 <h2>9. Contact</h2>
-<p>If you have a question about these terms, or about anything on this site, email us at <a href="mailto:contact@sra.com">contact@sra.com</a>.</p>
+<p>If you have a question about these terms, or about anything on this site, email us at <a data-sra-email href="mailto:contact@sra.com">contact@sra.com</a>.</p>
 </main>
 <footer>
 <div class="foot">
 <div>
-<h3>Syeda's Research Academy</h3>
-<a href="/">Home</a>
+<h3 data-sra-site-name>Syeda's Research Academy</h3>
+<a data-nav="home" href="/">Home</a>
 <a href="/">Browse free courses</a>
 </div>
 <div>
 <h3>Site</h3>
-<a href="/about">About</a>
-<a href="/contact">Contact</a>
-<a href="/terms-and-conditions">Terms and Conditions</a>
+<a data-nav="about" href="/about">About</a>
+<a data-nav="contact" href="/contact">Contact</a>
+<a data-nav="terms" href="/terms-and-conditions">Terms and Conditions</a>
 </div>
 <div>
 <h3>Contact</h3>
-<a href="mailto:contact@sra.com">contact@sra.com</a>
+<a data-sra-email href="mailto:contact@sra.com">contact@sra.com</a>
 </div>
 </div>
-<p class="copy">© 2026 Syeda's Research Academy. Free courses belong to their original universities and platforms.</p>
+<p class="copy" data-sra-footer>© 2026 Syeda's Research Academy. Free courses belong to their original universities and platforms.</p>
 </footer>
+
+<script>
+(function(){
+  "use strict";
+  var SUPABASE_URL="https://geiyfgakhlxlcsuzqvoi.supabase.co";
+  var SUPABASE_ANON_KEY="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImdlaXlmZ2FraGx4bGNzdXpxdm9pIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc5MzczNDQsImV4cCI6MjExMzUxMzM0NH0.Mr_sH-Ipf6M1Ewu6fs3uCHHzq36HCX34ot3nOWqECd0";
+  var PAGE_KEY="page_terms", SEO_PREFIX="terms";
+  function setText(sel,text){if(!text)return;document.querySelectorAll(sel).forEach(function(n){n.textContent=text;});}
+  function setMeta(sel,value){if(!value)return;var n=document.querySelector(sel);if(n)n.setAttribute("content",value);}
+  function applyBody(text){
+    var box=document.getElementById("pageIntro");if(!box||!text)return;
+    box.textContent="";
+    text.split(/\n\s*\n/).forEach(function(part){
+      var p=document.createElement("p");p.textContent=part.trim();if(p.textContent)box.appendChild(p);
+    });
+  }
+  fetch(SUPABASE_URL+"/rest/v1/site_content?select=key,value",{headers:{apikey:SUPABASE_ANON_KEY,Authorization:"Bearer "+SUPABASE_ANON_KEY}})
+  .then(function(r){if(!r.ok)throw new Error("content");return r.json();})
+  .then(function(rows){
+    var c={};(rows||[]).forEach(function(r){c[r.key]=r.value||{};});
+    var page=c[PAGE_KEY]||{}, seo=c.seo_settings||{}, site=c.site_settings||{}, nav=c.navigation||{}, media=c.media||{};
+    if(seo[SEO_PREFIX+"Title"])document.title=seo[SEO_PREFIX+"Title"];
+    setMeta('meta[name="description"]',seo[SEO_PREFIX+"Meta"]);
+    setMeta('meta[property="og:title"]',seo[SEO_PREFIX+"Title"]);
+    setMeta('meta[property="og:description"]',seo[SEO_PREFIX+"Meta"]);
+    setMeta('meta[name="twitter:title"]',seo[SEO_PREFIX+"Title"]);
+    setMeta('meta[name="twitter:description"]',seo[SEO_PREFIX+"Meta"]);
+    setText("#pageEyebrow",page.title);
+    setText("#pageHeading",page.heading);
+    applyBody(page.body);
+    setText('[data-nav="browse"]',page.buttonText||nav.browseLabel);
+    setText("[data-sra-site-name]",site.siteName);
+    setText("[data-sra-footer]",site.footerText);
+    if(site.contactEmail){
+      document.querySelectorAll("[data-sra-email]").forEach(function(a){a.textContent=site.contactEmail;a.href="mailto:"+site.contactEmail;});
+    }
+    var labels={about:nav.aboutLabel,contact:nav.contactLabel,terms:nav.termsLabel,home:nav.homeLabel,browse:nav.browseLabel};
+    var urls={about:nav.aboutUrl,contact:nav.contactUrl,terms:nav.termsUrl};
+    Object.keys(labels).forEach(function(k){if(k!=="browse")setText('[data-nav="'+k+'"]',labels[k]);});
+    Object.keys(urls).forEach(function(k){if(urls[k])document.querySelectorAll('[data-nav="'+k+'"]').forEach(function(a){a.href=urls[k];});});
+    if(media.logoUrl)document.querySelectorAll("[data-sra-logo]").forEach(function(img){img.src=media.logoUrl;});
+    if(media.faviconUrl)document.querySelectorAll('link[rel="icon"]').forEach(function(l){l.href=media.faviconUrl;});
+  }).catch(function(){});
+  var form=document.getElementById("contactForm");
+  if(form){
+    form.addEventListener("submit",function(e){
+      e.preventDefault();
+      var name=document.getElementById("cfName").value.trim();
+      var email=document.getElementById("cfEmail").value.trim();
+      var message=document.getElementById("cfMessage").value.trim();
+      var out=document.getElementById("cfResult"), btn=document.getElementById("cfBtn");
+      function say(t,ok){out.textContent=t;out.style.color=ok?"#0f7a3d":"#b42318";out.style.display="block";}
+      if(!name||!email||!message){say("Please fill your name, email, and message.",false);return;}
+      if(email.indexOf("@")===-1){say("Please enter a valid email address.",false);return;}
+      btn.disabled=true;btn.textContent="Sending...";
+      fetch(SUPABASE_URL+"/rest/v1/messages",{method:"POST",headers:{apikey:SUPABASE_ANON_KEY,Authorization:"Bearer "+SUPABASE_ANON_KEY,"Content-Type":"application/json",Prefer:"return=minimal"},body:JSON.stringify({name:name,email:email,message:message})})
+      .then(function(r){if(!r.ok)throw new Error("send");form.reset();say("Message sent. Thank you, we will reply to your email.",true);})
+      .catch(function(){say("Message could not be sent. Please email us directly instead.",false);})
+      .then(function(){btn.disabled=false;btn.textContent="Send message";});
+    });
+  }
+})();
+</script>
 </body>
 </html>
