@@ -609,6 +609,8 @@ section[id],div[id]{scroll-margin-top:92px}
 .header-right{display:flex;align-items:center;gap:22px;justify-self:end}
 .header-right a.plain{color:var(--ink);text-decoration:none;font-weight:900;font-size:15.5px;min-height:48px;display:inline-flex;align-items:center}
 .header-right a.plain:hover{color:var(--primary)}
+.menu-btn{display:none}
+.menu-links{display:flex;align-items:center;gap:22px}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;background:var(--primary);color:#fff;border:0;border-radius:8px;font-weight:900;cursor:pointer;text-decoration:none;padding:12px 20px;min-height:48px;font-size:15.5px;box-shadow:0 2px 0 var(--primary-dark)}
 .btn:hover{background:var(--primary-dark)}
 .btn.light{background:var(--lav);color:var(--primary);box-shadow:none;border:1px solid #cfd4ff}
@@ -621,6 +623,7 @@ section[id],div[id]{scroll-margin-top:92px}
   .header-search{width:min(230px,23vw)}
   .brand .brand-name{font-size:18.5px}
   .header-right{gap:16px}
+  .menu-links{gap:16px}
   .header-right .btn{padding:11px 16px}
 }
 /* Tablet and phone: stacked rows, nothing shares a row it cannot fit in.
@@ -635,17 +638,26 @@ section[id],div[id]{scroll-margin-top:92px}
   .explore-btn{min-height:46px;padding:0 2px;flex-shrink:0}
   .header-search{display:flex;flex:1;width:auto;min-width:0;height:46px}
   .header-right{grid-area:right;justify-self:end;flex-wrap:wrap;justify-content:flex-end;gap:4px 18px}
+  .menu-links{gap:4px 18px}
   .header-right a.plain{display:inline-flex;min-height:44px}
   .header-right .btn{min-height:46px;padding:10px 16px;flex-shrink:0}
   .mobile-search{display:none}
 }
-/* Phone: three clean rows. Brand row, Explore + search row, then
-   About, Contact and the Browse courses button in their own row. */
+/* Phone only: no Browse courses button, and Home / About / Contact
+   sit behind a Menu dropdown. Brand + Menu on row 1, Explore + search
+   on row 2. Desktop and tablet keep the inline menu and the button. */
 @media(max-width:700px){
-  .header-in{grid-template-columns:minmax(0,1fr);grid-template-areas:"brand" "left" "right";gap:8px;padding:12px 0}
+  .header-in{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"brand right" "left left";gap:10px 14px;padding:12px 0}
   .brand .brand-name{font-size:17px}
-  .header-right{justify-self:stretch;width:100%;justify-content:flex-start;gap:2px 20px}
-  .header-right .btn{margin-left:auto}
+  .header-right{justify-self:end;width:auto;position:relative;flex-wrap:nowrap}
+  .header-right .btn{display:none}
+  .menu-btn{display:inline-flex;align-items:center;gap:6px;background:#fff;border:1px solid var(--line);border-radius:8px;font-weight:900;font-size:15.5px;color:var(--ink);cursor:pointer;min-height:46px;padding:10px 16px}
+  .menu-btn .chev{transition:transform .18s}
+  .menu-btn[aria-expanded="true"] .chev{transform:rotate(180deg)}
+  .menu-links{display:none;position:absolute;top:calc(100% + 8px);right:0;z-index:80;min-width:210px;background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:0 14px 36px rgba(20,22,60,.18);padding:8px;flex-direction:column;align-items:stretch;gap:2px}
+  .menu-links.open{display:flex}
+  .menu-links a.plain{display:flex;min-height:48px;padding:10px 12px;border-radius:8px;font-size:15.5px}
+  .menu-links a.plain:hover{background:var(--lav2)}
 }
 @media(max-width:640px){
   .shape.star{left:6px;top:-12px}.shape.blob{right:6px}.shape.dot{left:24px}
@@ -671,7 +683,7 @@ section[id],div[id]{scroll-margin-top:92px}
   .announce .wrap{padding-left:14px;padding-right:14px}
   .explore-btn{font-size:15px}
   .header-right{gap:2px 12px}
-  .header-right a.plain{font-size:14.5px}
+  .menu-links a.plain{font-size:15.5px}
   .header-right .btn{font-size:14px;padding:9px 12px;min-height:44px}
   .brand .brand-name{font-size:16px}
   .brand img{height:34px;width:34px}
@@ -862,9 +874,12 @@ footer{background:#000;color:#fff;margin-top:0}
         <span class="brand-name" id="brandName">Free Courses Daily</span>
       </a>
       <nav class="header-right" aria-label="Main">
-        <a class="plain" href="/" id="navHome">Home</a>
-        <a class="plain" href="/about" id="navAbout">About</a>
-        <a class="plain" href="/contact" id="navContact">Contact</a>
+        <button class="menu-btn" id="menuBtn" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="menuPanel">Menu <svg class="chev" width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6 9l6 6 6-6" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+        <div class="menu-links" id="menuPanel">
+          <a class="plain" href="/" id="navHome">Home</a>
+          <a class="plain" href="/about" id="navAbout">About</a>
+          <a class="plain" href="/contact" id="navContact">Contact</a>
+        </div>
         <a class="btn" href="/" data-scroll="courses" id="navBrowse">Browse courses</a>
       </nav>
     </div>
@@ -1381,14 +1396,15 @@ function applySiteContent(rows){
 
   // Site settings: name, contact email, announcement, footer text.
   const siteName = cleanText(settings.siteName);
-  if(siteName === "Free Courses Daily"){
-    setText("brandName", siteName);
-    setText("footBrandName", siteName);
+  if(siteName === "Free Courses Daily" || siteName === "FreeCoursesDaily"){
+    const displayName = "Free Courses Daily";
+    setText("brandName", displayName);
+    setText("footBrandName", displayName);
     const brandLink = document.getElementById("brandLink");
-    if(brandLink) brandLink.setAttribute("aria-label", siteName + ", home");
+    if(brandLink) brandLink.setAttribute("aria-label", displayName + ", home");
     ["brandLogo","footLogo"].forEach(id=>{
       const img = document.getElementById(id);
-      if(img) img.setAttribute("alt", siteName + " logo");
+      if(img) img.setAttribute("alt", displayName + " logo");
     });
   }
   const email = cleanText(settings.contactEmail);
@@ -1444,10 +1460,11 @@ function applySiteContent(rows){
   // SEO settings: document title and meta description, with OG and
   // Twitter tags kept in step. The static schema stays as it is.
   const homeTitle = cleanText(seo.homeTitle);
-  if(homeTitle && homeTitle.indexOf("Free Courses Daily") >= 0){
-    document.title = homeTitle;
-    setMeta('meta[property="og:title"]', homeTitle);
-    setMeta('meta[name="twitter:title"]', homeTitle);
+  if(homeTitle && (homeTitle.indexOf("Free Courses Daily") >= 0 || homeTitle.indexOf("FreeCoursesDaily") >= 0)){
+    const displayTitle = homeTitle.replace(/FreeCoursesDaily/g, "Free Courses Daily");
+    document.title = displayTitle;
+    setMeta('meta[property="og:title"]', displayTitle);
+    setMeta('meta[name="twitter:title"]', displayTitle);
   }
   const homeMeta = cleanText(seo.homeMeta);
   if(homeMeta){
@@ -1919,6 +1936,35 @@ document.querySelectorAll("[data-scroll]").forEach(el=>el.addEventListener("clic
 if(window.location.hash){
   history.replaceState(null, "", window.location.pathname + window.location.search);
 }
+// Phone Menu dropdown: tap to open Home / About / Contact, tap again,
+// tap outside, press Escape, or pick a link to close. The button and
+// panel only show at phone width, desktop keeps the inline menu.
+(function(){
+  const menuBtn = document.getElementById("menuBtn");
+  const menuPanel = document.getElementById("menuPanel");
+  if(!menuBtn || !menuPanel) return;
+  function closeMenu(){
+    menuPanel.classList.remove("open");
+    menuBtn.setAttribute("aria-expanded", "false");
+  }
+  menuBtn.addEventListener("click", e=>{
+    e.stopPropagation();
+    const open = menuPanel.classList.toggle("open");
+    menuBtn.setAttribute("aria-expanded", open ? "true" : "false");
+  });
+  menuPanel.addEventListener("click", e=>{
+    if(e.target.closest("a")) closeMenu();
+  });
+  document.addEventListener("click", e=>{
+    if(!e.target.closest(".header-right")) closeMenu();
+  });
+  document.addEventListener("keydown", e=>{
+    if(e.key === "Escape") closeMenu();
+  });
+  window.addEventListener("resize", ()=>{
+    if(window.innerWidth > 700) closeMenu();
+  });
+})();
 // Dashboard edits first: courses and site text from Supabase, with
 // courses.json and the embedded copy as fallbacks.
 loadCourses();
