@@ -1,0 +1,378 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="robots" content="noindex" />
+<title>Admin Dashboard | Syeda's Research Academy</title>
+<link rel="icon" type="image/png" href="/favicon.png?v=2" />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/core@1.0.0-beta20/dist/css/tabler.min.css" />
+<style>
+  body { background: #f6f8fb; }
+  .brand-logo { width: 40px; height: 40px; object-fit: contain; }
+  .login-logo { width: 84px; height: 84px; object-fit: contain; }
+  .table-responsive { max-height: 70vh; overflow: auto; }
+  .course-title { min-width: 220px; font-weight: 600; }
+  .stat-value { font-size: 1.6rem; font-weight: 700; line-height: 1.1; }
+  .toast-wrap { position: fixed; right: 16px; bottom: 16px; z-index: 1080; max-width: min(92vw, 380px); }
+  @media (max-width: 767.98px) {
+    .page-header .row { row-gap: .75rem; }
+    .header-actions { width: 100%; }
+    .header-actions .btn { flex: 1 1 auto; }
+    .toolbar-actions { width: 100%; }
+    .toolbar-actions .btn { flex: 1 1 auto; }
+  }
+</style>
+</head>
+<body>
+<div class="page">
+  <header class="navbar navbar-expand-md navbar-light d-print-none">
+    <div class="container-xl">
+      <a class="navbar-brand d-flex align-items-center gap-2" href="/">
+        <img src="/logo.png?v=2" alt="Syeda's Research Academy" class="brand-logo" />
+        <span>Syeda's Research Academy Admin</span>
+      </a>
+      <div class="navbar-nav flex-row order-md-last header-actions d-flex align-items-center gap-2 ms-auto">
+        <span id="userEmail" class="text-muted small d-none d-sm-inline"></span>
+        <a class="btn btn-outline-primary" href="/" target="_blank" rel="noopener">View site</a>
+        <button id="logoutBtn" class="btn btn-outline-danger d-none" type="button">Logout</button>
+      </div>
+    </div>
+  </header>
+  <div class="page-wrapper">
+    <div class="page-body">
+      <div class="container-xl">
+        <section id="loginView" class="row justify-content-center py-5 d-none">
+          <div class="col-12 col-sm-10 col-md-7 col-lg-5">
+            <div class="card card-md">
+              <div class="card-body text-center">
+                <img src="/logo.png?v=2" alt="Syeda's Research Academy" class="login-logo mb-3" />
+                <h1 class="h2 mb-2">Admin login</h1>
+                <p class="text-muted mb-4">Enter your admin email and we will send you a magic link. No password needed.</p>
+                <form id="loginForm" novalidate>
+                  <div class="mb-3 text-start">
+                    <label class="form-label" for="loginEmail">Email address</label>
+                    <input id="loginEmail" type="email" class="form-control" value="ahmedrqureshi04@gmail.com" autocomplete="email" required />
+                  </div>
+                  <button id="loginBtn" type="submit" class="btn btn-primary w-100">Send magic link</button>
+                </form>
+                <div id="loginMessage" class="alert mt-3 d-none" role="alert"></div>
+              </div>
+            </div>
+          </div>
+        </section>
+        <section id="dashboardView" class="d-none">
+          <div class="page-header d-print-none mb-3">
+            <div class="row align-items-center">
+              <div class="col">
+                <h1 class="page-title">Courses dashboard</h1>
+                <div class="text-muted mt-1">Add, edit, and remove free courses. Changes save to Supabase and show on the site.</div>
+              </div>
+              <div class="col-12 col-md-auto ms-auto">
+                <div class="btn-list toolbar-actions">
+                  <button id="importBtn" class="btn btn-outline-primary d-none" type="button">Import 74 courses</button>
+                  <button id="addBtn" class="btn btn-primary" type="button">Add course</button>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="row row-deck row-cards mb-3">
+            <div class="col-6 col-lg-3"><div class="card"><div class="card-body"><div class="text-muted">Total courses</div><div id="statTotal" class="stat-value">0</div></div></div></div>
+            <div class="col-6 col-lg-3"><div class="card"><div class="card-body"><div class="text-muted">With certificate</div><div id="statCertificate" class="stat-value">0</div></div></div></div>
+            <div class="col-12 col-lg-3"><div class="card"><div class="card-body"><div class="text-muted">Newest added</div><div id="statNewest" class="stat-value">-</div></div></div></div>
+            <div class="col-12 col-lg-3"><div class="card"><div class="card-body"><div class="text-muted mb-1">By source</div><div id="statSources" class="small">-</div></div></div></div>
+          </div>
+          <div class="card">
+            <div class="card-header">
+              <div class="row g-2 align-items-center w-100">
+                <div class="col-12 col-md"><h2 class="card-title mb-0">All courses</h2></div>
+                <div class="col-12 col-md-5 col-lg-4"><input id="searchInput" type="search" class="form-control" placeholder="Search title, career, or source" /></div>
+              </div>
+            </div>
+            <div id="listMessage" class="alert m-3 d-none" role="alert"></div>
+            <div class="table-responsive">
+              <table class="table table-vcenter card-table">
+                <thead><tr><th>Title</th><th>Career</th><th>Source</th><th>Level</th><th>Weeks</th><th>Added</th><th>Certificate</th><th class="text-end">Actions</th></tr></thead>
+                <tbody id="courseRows"></tbody>
+              </table>
+            </div>
+            <div id="emptyState" class="card-body text-center text-muted d-none">No courses found. Add a course, or import the current 74 courses if the table is empty.</div>
+            <div class="card-footer d-flex flex-wrap gap-2 align-items-center">
+              <span id="rowCount" class="text-muted small"></span>
+              <button id="refreshBtn" class="btn btn-outline-secondary btn-sm ms-auto" type="button">Refresh</button>
+            </div>
+          </div>
+        </section>
+        <section id="loadingView" class="text-center py-5">
+          <div class="spinner-border text-primary" role="status" aria-label="Loading"></div>
+          <div class="text-muted mt-3">Loading dashboard...</div>
+        </section>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="modal modal-blur fade" id="courseModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-lg modal-dialog-centered">
+    <div class="modal-content">
+      <form id="courseForm" novalidate>
+        <div class="modal-header">
+          <h2 id="courseModalTitle" class="modal-title">Add course</h2>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body">
+          <input id="fieldId" type="hidden" />
+          <div class="row g-3">
+            <div class="col-12"><label class="form-label" for="fieldTitle">Course title, exact official title</label><input id="fieldTitle" class="form-control" required /></div>
+            <div class="col-12 col-md-6"><label class="form-label" for="fieldCareer">Career</label><select id="fieldCareer" class="form-select" required></select></div>
+            <div class="col-12 col-md-6"><label class="form-label" for="fieldSource">Source</label><select id="fieldSource" class="form-select" required></select></div>
+            <div class="col-12 col-md-6"><label class="form-label" for="fieldProvider">Provider line</label><input id="fieldProvider" class="form-control" placeholder="For example HarvardX on edX" required /></div>
+            <div class="col-12 col-md-6"><label class="form-label" for="fieldLevel">Level</label><select id="fieldLevel" class="form-select" required></select></div>
+            <div class="col-6 col-md-3"><label class="form-label" for="fieldWeeks">Weeks, max 12</label><input id="fieldWeeks" type="number" min="1" max="12" step="1" class="form-control" required /></div>
+            <div class="col-6 col-md-3"><label class="form-label" for="fieldAdded">Date added</label><input id="fieldAdded" type="date" class="form-control" required /></div>
+            <div class="col-12 col-md-6"><label class="form-label" for="fieldCover">Cover image topic</label><select id="fieldCover" class="form-select" required></select></div>
+            <div class="col-12"><label class="form-label" for="fieldUrl">Direct course link</label><input id="fieldUrl" type="url" class="form-control" placeholder="https://..." required /></div>
+            <div class="col-6 col-md-3"><label class="form-label" for="fieldRating">Rating</label><input id="fieldRating" type="number" min="0" max="5" step="0.1" class="form-control" /></div>
+            <div class="col-6 col-md-3"><label class="form-label" for="fieldLearners">Learners</label><input id="fieldLearners" type="number" min="0" step="1" class="form-control" /></div>
+            <div class="col-12 col-md-6 d-flex align-items-end"><label class="form-check mb-2"><input id="fieldCertificate" type="checkbox" class="form-check-input" /><span class="form-check-label">Certificate available</span></label></div>
+          </div>
+          <div id="formMessage" class="alert mt-3 d-none" role="alert"></div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+          <button id="saveBtn" type="submit" class="btn btn-primary">Save course</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+<div class="toast-wrap" aria-live="polite" aria-atomic="true">
+  <div id="appToast" class="toast" role="alert" aria-live="assertive" aria-atomic="true">
+    <div class="toast-header"><strong class="me-auto">Dashboard</strong><button type="button" class="btn-close" data-bs-dismiss="toast" aria-label="Close"></button></div>
+    <div id="toastBody" class="toast-body"></div>
+  </div>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/@tabler/core@1.0.0-beta20/dist/js/tabler.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+(function () {
+  "use strict";
+  var SUPABASE_URL = "https://geiyfgakhlxlcsuzqvoi.supabase.co";
+  var SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImdlaXlmZ2FraGx4bGNzdXpxdm9pIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc5MzczNDQsImV4cCI6MjExMzUxMzM0NH0.Mr_sH-Ipf6M1Ewu6fs3uCHHzq36HCX34ot3nOWqECd0";
+  var CAREERS = ["Pharmacist","Psychiatrist","Surgeon","Cardiologist","Neurologist","Dermatologist","Dentist","Psychologist","Physiotherapist","Radiologist","Oncologist","Pediatrician","Nutritionist","Medical Researcher","Research Scientist","AI Engineer","Software Engineer","Cybersecurity Analyst","Data Scientist","Cloud Engineer"];
+  var SOURCES = ["Google","Udemy","Coursera","Stanford","Oxford","Harvard"];
+  var LEVELS = ["Beginner","Intermediate","Advanced"];
+  var COVERS = ["accounting","algorithms","analytics","anatomy","astronomy","bitcoin","brain","business","cancer","compsci","content","corpfinance","cyber","datasci","dataviz","deeplearning","dental","derm","design","discrete","druglab","ecg","econdev","entrep","epidemiology","genai","imaging","infants","itsupport","java","learning","mentalhealth","ml","networking","nlp","nutrition","physio","positivepsych","projmgmt","python","react","rstats","seo","socialmedia","speaking","sql","swift","teaching","uxdesign","vision"];
+  var supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+  var courses = [];
+  var currentUser = null;
+  var courseModal = null;
+  var appToast = null;
+  function el(id) { return document.getElementById(id); }
+  function esc(value) { return String(value == null ? "" : value).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;"); }
+  function show(node, yes) { node.classList.toggle("d-none", !yes); }
+  function setAlert(node, type, text) {
+    node.className = (node.id === "listMessage" ? "alert m-3 alert-" : "alert mt-3 alert-") + type;
+    node.textContent = text;
+    show(node, Boolean(text));
+  }
+  function toast(text) {
+    el("toastBody").textContent = text;
+    if (!appToast && window.bootstrap) appToast = new window.bootstrap.Toast(el("appToast"));
+    if (appToast) appToast.show(); else window.alert(text);
+  }
+  function fillSelect(id, values) { el(id).innerHTML = values.map(function (v) { return '<option value="' + esc(v) + '">' + esc(v) + "</option>"; }).join(""); }
+  function today() { return new Date().toISOString().slice(0, 10); }
+  function renderStats() {
+    el("statTotal").textContent = courses.length;
+    el("statCertificate").textContent = courses.filter(function (c) { return c.certificate; }).length;
+    el("statNewest").textContent = courses.length ? courses[0].added : "-";
+    var counts = {};
+    courses.forEach(function (c) { counts[c.source] = (counts[c.source] || 0) + 1; });
+    el("statSources").innerHTML = SOURCES.filter(function (s) { return counts[s]; }).map(function (s) { return esc(s) + " <strong>" + counts[s] + "</strong>"; }).join(" &middot; ") || "-";
+    show(el("importBtn"), courses.length === 0);
+  }
+  function renderRows() {
+    var q = el("searchInput").value.trim().toLowerCase();
+    var rows = courses.filter(function (c) { return !q || [c.title, c.career, c.source].join(" ").toLowerCase().indexOf(q) !== -1; });
+    el("courseRows").innerHTML = rows.map(function (c) {
+      return "<tr>" +
+        '<td class="course-title"><a href="' + esc(c.url) + '" target="_blank" rel="noopener">' + esc(c.title) + "</a>" +
+        '<div class="text-muted small">' + esc(c.provider) + "</div></td>" +
+        "<td>" + esc(c.career) + "</td><td>" + esc(c.source) + "</td><td>" + esc(c.level) + "</td>" +
+        "<td>" + esc(c.weeks) + "</td><td>" + esc(c.added) + "</td>" +
+        "<td>" + (c.certificate ? '<span class="badge bg-green-lt">Yes</span>' : '<span class="badge bg-secondary-lt">No</span>') + "</td>" +
+        '<td class="text-end"><div class="btn-list flex-nowrap justify-content-end">' +
+        '<button class="btn btn-sm btn-outline-primary" type="button" data-edit="' + esc(c.id) + '">Edit</button>' +
+        '<button class="btn btn-sm btn-outline-danger" type="button" data-delete="' + esc(c.id) + '">Delete</button>' +
+        "</div></td></tr>";
+    }).join("");
+    show(el("emptyState"), rows.length === 0);
+    el("rowCount").textContent = rows.length + " of " + courses.length + " courses shown";
+    renderStats();
+  }
+  async function loadCourses() {
+    setAlert(el("listMessage"), "info", "Loading courses...");
+    var result = await supabase.from("courses").select("*").order("added", { ascending: false }).order("title", { ascending: true });
+    if (result.error) {
+      courses = [];
+      setAlert(el("listMessage"), "danger", "Could not load courses. " + result.error.message);
+    } else {
+      courses = result.data || [];
+      setAlert(el("listMessage"), "info", "");
+    }
+    renderRows();
+  }
+  function openCourseForm(course) {
+    el("courseModalTitle").textContent = course ? "Edit course" : "Add course";
+    el("fieldId").value = course ? course.id : "";
+    el("fieldTitle").value = course ? course.title : "";
+    el("fieldCareer").value = course ? course.career : CAREERS[16];
+    el("fieldSource").value = course ? course.source : "Coursera";
+    el("fieldProvider").value = course ? course.provider : "";
+    el("fieldLevel").value = course ? course.level : "Beginner";
+    el("fieldWeeks").value = course ? course.weeks : 4;
+    el("fieldAdded").value = course ? course.added : today();
+    el("fieldCover").value = course ? course.cover : "compsci";
+    el("fieldUrl").value = course ? course.url : "";
+    el("fieldRating").value = course && course.rating != null ? course.rating : "";
+    el("fieldLearners").value = course && course.learners != null ? course.learners : "";
+    el("fieldCertificate").checked = course ? Boolean(course.certificate) : false;
+    setAlert(el("formMessage"), "info", "");
+    if (!courseModal && window.bootstrap) courseModal = new window.bootstrap.Modal(el("courseModal"));
+    if (courseModal) courseModal.show();
+  }
+  function formPayload() {
+    return {
+      title: el("fieldTitle").value.trim(),
+      career: el("fieldCareer").value,
+      source: el("fieldSource").value,
+      provider: el("fieldProvider").value.trim(),
+      level: el("fieldLevel").value,
+      weeks: Number(el("fieldWeeks").value),
+      url: el("fieldUrl").value.trim(),
+      added: el("fieldAdded").value,
+      certificate: el("fieldCertificate").checked,
+      cover: el("fieldCover").value,
+      rating: el("fieldRating").value === "" ? null : Number(el("fieldRating").value),
+      learners: el("fieldLearners").value === "" ? null : Number(el("fieldLearners").value)
+    };
+  }
+  async function saveCourse(event) {
+    event.preventDefault();
+    var payload = formPayload();
+    if (!payload.title || !payload.provider || !payload.url || !payload.added) {
+      setAlert(el("formMessage"), "danger", "Please fill title, provider, direct link, and date added.");
+      return;
+    }
+    if (!(payload.weeks >= 1 && payload.weeks <= 12)) {
+      setAlert(el("formMessage"), "danger", "Weeks must be between 1 and 12.");
+      return;
+    }
+    el("saveBtn").disabled = true;
+    el("saveBtn").textContent = "Saving...";
+    var id = el("fieldId").value;
+    var result = id ? await supabase.from("courses").update(payload).eq("id", id) : await supabase.from("courses").insert(payload);
+    el("saveBtn").disabled = false;
+    el("saveBtn").textContent = "Save course";
+    if (result.error) {
+      setAlert(el("formMessage"), "danger", "Could not save. " + result.error.message);
+      return;
+    }
+    if (courseModal) courseModal.hide();
+    toast(id ? "Course updated." : "Course added.");
+    await loadCourses();
+  }
+  async function deleteCourse(id) {
+    var course = courses.find(function (c) { return String(c.id) === String(id); });
+    if (!course) return;
+    if (!window.confirm("Delete this course?\n\n" + course.title)) return;
+    var result = await supabase.from("courses").delete().eq("id", id);
+    if (result.error) { toast("Could not delete. " + result.error.message); return; }
+    toast("Course deleted.");
+    await loadCourses();
+  }
+  async function importCourses() {
+    if (courses.length !== 0) return;
+    if (!window.confirm("Import the current 74 courses from courses.json into Supabase?")) return;
+    el("importBtn").disabled = true;
+    el("importBtn").textContent = "Importing...";
+    try {
+      var response = await fetch("/courses.json", { cache: "no-store" });
+      if (!response.ok) throw new Error("courses.json could not be loaded.");
+      var data = await response.json();
+      var list = data && Array.isArray(data.courses) ? data.courses : [];
+      if (!list.length) throw new Error("No courses found in courses.json.");
+      var result = await supabase.from("courses").insert(list);
+      if (result.error) throw result.error;
+      toast("Imported " + list.length + " courses.");
+      await loadCourses();
+    } catch (error) {
+      toast("Import failed. " + (error.message || error));
+    } finally {
+      el("importBtn").disabled = false;
+      el("importBtn").textContent = "Import 74 courses";
+    }
+  }
+  async function sendMagicLink(event) {
+    event.preventDefault();
+    var email = el("loginEmail").value.trim();
+    if (!email) { setAlert(el("loginMessage"), "danger", "Please enter your email address."); return; }
+    el("loginBtn").disabled = true;
+    el("loginBtn").textContent = "Sending...";
+    var result = await supabase.auth.signInWithOtp({
+      email: email,
+      options: { emailRedirectTo: window.location.origin + "/dashboard" }
+    });
+    el("loginBtn").disabled = false;
+    el("loginBtn").textContent = "Send magic link";
+    if (result.error) setAlert(el("loginMessage"), "danger", "Could not send magic link. " + result.error.message);
+    else setAlert(el("loginMessage"), "success", "Magic link sent. Open your email and click the link to log in.");
+  }
+  function renderAuth() {
+    show(el("loadingView"), false);
+    show(el("loginView"), !currentUser);
+    show(el("dashboardView"), Boolean(currentUser));
+    show(el("logoutBtn"), Boolean(currentUser));
+    el("userEmail").textContent = currentUser ? currentUser.email : "";
+    if (currentUser) loadCourses();
+  }
+  async function init() {
+    fillSelect("fieldCareer", CAREERS);
+    fillSelect("fieldSource", SOURCES);
+    fillSelect("fieldLevel", LEVELS);
+    fillSelect("fieldCover", COVERS);
+    el("loginForm").addEventListener("submit", sendMagicLink);
+    el("courseForm").addEventListener("submit", saveCourse);
+    el("addBtn").addEventListener("click", function () { openCourseForm(null); });
+    el("importBtn").addEventListener("click", importCourses);
+    el("refreshBtn").addEventListener("click", loadCourses);
+    el("searchInput").addEventListener("input", renderRows);
+    el("logoutBtn").addEventListener("click", async function () {
+      await supabase.auth.signOut();
+      currentUser = null;
+      courses = [];
+      renderAuth();
+      toast("Logged out.");
+    });
+    el("courseRows").addEventListener("click", function (event) {
+      var editId = event.target.getAttribute("data-edit");
+      var deleteId = event.target.getAttribute("data-delete");
+      if (editId) {
+        var course = courses.find(function (c) { return String(c.id) === String(editId); });
+        if (course) openCourseForm(course);
+      }
+      if (deleteId) deleteCourse(deleteId);
+    });
+    var sessionResult = await supabase.auth.getSession();
+    currentUser = sessionResult.data && sessionResult.data.session ? sessionResult.data.session.user : null;
+    renderAuth();
+    supabase.auth.onAuthStateChange(function (_event, session) {
+      currentUser = session ? session.user : null;
+      renderAuth();
+    });
+  }
+  document.addEventListener("DOMContentLoaded", init);
+})();
+</script>
+</body>
+</html>
