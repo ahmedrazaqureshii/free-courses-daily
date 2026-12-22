@@ -4,10 +4,619 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <meta name="robots" content="noindex" />
-<title>Syeda's Research Academy Admin</title>
-<link href="/admin/config.yml" type="text/yaml" rel="cms-config-url" />
+<title>SRA Admin Panel | Syeda's Research Academy</title>
+<link rel="icon" type="image/png" href="/favicon.png?v=2" />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/core@1.0.0-beta20/dist/css/tabler.min.css" />
+<style>
+  body{background:#f4f6fa;color:#1d273b}
+  .topbar{background:#102f4d;color:#fff;min-height:64px;display:flex;align-items:center;gap:14px;padding:10px 20px;position:sticky;top:0;z-index:1030}
+  .topbar .logo{width:42px;height:42px;object-fit:contain;background:transparent}
+  .topbar h1{font-size:1.25rem;margin:0;font-weight:700;white-space:nowrap}
+  .admin-badge{background:rgba(46,204,113,.18);color:#3ddc84;border-radius:999px;padding:3px 12px;font-weight:700;font-size:.8rem}
+  .topbar .spacer{flex:1}
+  .topbar .email{color:#cfe0f2;font-size:.85rem;max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .layout{display:flex;align-items:flex-start}
+  .sidebar{width:238px;flex:0 0 238px;background:#fff;border-right:1px solid #e3e8f0;min-height:calc(100vh - 64px);padding:18px 12px;position:sticky;top:64px}
+  .sidebar h2{font-size:.78rem;letter-spacing:.08em;color:#1d273b;font-weight:800;margin:4px 10px 14px}
+  .menu-btn{display:flex;align-items:center;gap:11px;width:100%;text-align:left;background:none;border:0;border-radius:8px;padding:11px 10px;font-size:.95rem;color:#24324a;cursor:pointer}
+  .menu-btn:hover{background:#eef3fb}
+  .menu-btn.active{background:#e3edfd;color:#0b5ed7;font-weight:700}
+  .menu-btn svg{width:19px;height:19px;flex:0 0 19px}
+  .main{flex:1;min-width:0;padding:26px 28px 50px}
+  .stat-card{background:#fff;border:1px solid #e3e8f0;border-radius:12px;padding:20px;height:100%}
+  .stat-icon{color:#5b6b82;margin-bottom:10px}
+  .stat-icon svg{width:22px;height:22px}
+  .stat-value{font-size:1.9rem;font-weight:800;line-height:1.1}
+  .stat-label{color:#718096;margin-top:6px}
+  .welcome{background:linear-gradient(120deg,#eaf2ff,#f7fbff);border:1px solid #d7e6fb;border-radius:12px;padding:24px;height:100%}
+  .quick{background:#fff;border:1px solid #e3e8f0;border-radius:12px;overflow:hidden}
+  .quick button,.quick a{display:flex;align-items:center;gap:12px;width:100%;padding:18px 20px;background:#fff;border:0;border-bottom:1px solid #e8edf4;color:#1d273b;text-decoration:none;font-size:.98rem;text-align:left;cursor:pointer}
+  .quick button:last-child,.quick a:last-child{border-bottom:0}
+  .quick button:hover,.quick a:hover{background:#f4f8ff}
+  .bar-row{display:grid;grid-template-columns:130px 1fr 36px;gap:10px;align-items:center;margin:9px 0;font-size:.9rem}
+  .bar-track{background:#e8edf4;border-radius:999px;height:10px;overflow:hidden}
+  .bar-fill{background:#1865f2;height:100%;border-radius:999px}
+  .table-responsive{max-height:70vh;overflow:auto}
+  .course-title{min-width:220px;font-weight:600}
+  .toast-wrap{position:fixed;right:16px;bottom:16px;z-index:1080;max-width:min(92vw,380px)}
+  .login-wrap{min-height:calc(100vh - 64px);display:flex;align-items:center;justify-content:center;padding:28px 16px}
+  .login-card{background:#fff;border:1px solid #e3e8f0;border-radius:14px;padding:32px;width:100%;max-width:430px;box-shadow:0 10px 34px rgba(16,47,77,.10)}
+  .login-logo{width:82px;height:82px;object-fit:contain}
+  .hamburger{display:none;background:none;border:1px solid rgba(255,255,255,.45);color:#fff;border-radius:8px;padding:6px 10px;font-size:1.1rem;line-height:1}
+  .info-card{background:#fff;border:1px solid #e3e8f0;border-radius:12px;padding:20px;height:100%}
+  .edit-card{background:#fff;border:1px solid #e3e8f0;border-radius:12px;padding:20px;height:100%}
+  .edit-card textarea{min-height:110px}
+  .media-preview{width:96px;height:96px;object-fit:contain;border:1px solid #e3e8f0;border-radius:10px;background:#fff;padding:6px}
+  .message-card{background:#fff;border:1px solid #e3e8f0;border-radius:12px;padding:18px;margin-bottom:12px;overflow-wrap:anywhere}
+  .cover-chip{display:inline-flex;gap:8px;align-items:center;background:#eef3fb;border-radius:999px;padding:7px 13px;margin:4px;font-size:.9rem}
+  @media(max-width:900px){
+    .hamburger{display:block}
+    .sidebar{position:fixed;left:0;top:64px;z-index:1020;transform:translateX(-105%);transition:transform .2s;box-shadow:8px 0 24px rgba(0,0,0,.14);height:calc(100vh - 64px);overflow:auto}
+    .sidebar.open{transform:none}
+    .main{padding:20px 14px 44px}
+    .topbar{padding:10px 12px;gap:9px}
+    .topbar h1{font-size:1.02rem}
+    .topbar .email{display:none}
+    .bar-row{grid-template-columns:96px 1fr 30px}
+  }
+</style>
 </head>
 <body>
-<script src="https://unpkg.com/decap-cms@^3.0.0/dist/decap-cms.js"></script>
+<header class="topbar">
+  <button id="menuToggle" class="hamburger" type="button" aria-label="Open menu">&#9776;</button>
+  <img class="logo" src="/logo.png?v=2" alt="Syeda's Research Academy" />
+  <h1>SRA Admin Panel</h1>
+  <div class="spacer"></div>
+  <span id="userEmail" class="email"></span>
+  <a class="btn btn-outline-light btn-sm" href="/" target="_blank" rel="noopener">View site</a>
+  <button id="logoutBtn" class="btn btn-danger btn-sm d-none" type="button">Logout</button>
+  <span class="admin-badge">Admin</span>
+</header>
+
+<section id="loadingView" class="text-center py-5">
+  <div class="spinner-border text-primary" role="status" aria-label="Loading"></div>
+  <div class="text-muted mt-3">Loading dashboard...</div>
+</section>
+
+<section id="loginView" class="login-wrap d-none">
+  <div class="login-card">
+    <div class="text-center">
+      <img src="/logo.png?v=2" alt="Syeda's Research Academy" class="login-logo mb-2" />
+      <h2 class="h3 mb-1">Admin login</h2>
+      <p class="text-muted mb-4">Login with your username and password.</p>
+    </div>
+    <form id="loginForm" novalidate>
+      <div class="mb-3">
+        <label class="form-label" for="loginEmail">Username / Email</label>
+        <input id="loginEmail" type="email" class="form-control" value="ahmedrqureshi04@gmail.com" autocomplete="username" required />
+      </div>
+      <div class="mb-3">
+        <label class="form-label" for="loginPassword">Password</label>
+        <input id="loginPassword" type="password" class="form-control" autocomplete="current-password" required />
+      </div>
+      <button id="loginBtn" type="submit" class="btn btn-primary w-100">Login</button>
+    </form>
+    <div class="d-flex justify-content-between flex-wrap gap-2 mt-3">
+      <button id="signupToggle" type="button" class="btn btn-link btn-sm p-0">First time, create admin account</button>
+      <button id="forgotBtn" type="button" class="btn btn-link btn-sm p-0">Forgot password</button>
+    </div>
+    <div id="loginMessage" class="alert mt-3 d-none" role="alert"></div>
+  </div>
+</section>
+
+<div id="dashboardView" class="layout d-none">
+  <aside id="sidebar" class="sidebar">
+    <h2>MAIN MENU</h2>
+    <nav id="mainMenu"></nav>
+  </aside>
+  <main class="main">
+
+    <section data-panel="dashboard">
+      <div class="text-uppercase text-muted small fw-bold">Overview</div>
+      <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
+        <h2 class="h2 mb-0">Dashboard</h2>
+        <div class="ms-auto btn-list">
+          <button class="btn btn-outline-primary import-btn d-none" type="button">Import 74 courses</button>
+          <button class="btn btn-primary add-btn" type="button">+ Add course</button>
+        </div>
+      </div>
+      <div class="row g-3 mb-3">
+        <div class="col-12 col-lg-5">
+          <div class="welcome">
+            <h3 class="h3">Welcome back, Ahmed</h3>
+            <p class="text-muted" id="welcomeText">Your free courses are ready to review.</p>
+            <button class="btn btn-primary add-btn" type="button">+ Add new course</button>
+          </div>
+        </div>
+        <div class="col-6 col-lg-2"><div class="stat-card"><div class="stat-icon" data-icon="book"></div><div class="stat-value" id="statTotal">0</div><div class="stat-label">Total courses</div></div></div>
+        <div class="col-6 col-lg-2"><div class="stat-card"><div class="stat-icon" data-icon="globe"></div><div class="stat-value" id="statSourcesCount">0</div><div class="stat-label">Sources</div></div></div>
+        <div class="col-6 col-lg-2"><div class="stat-card"><div class="stat-icon" data-icon="briefcase"></div><div class="stat-value" id="statCareersCount">0</div><div class="stat-label">Careers</div></div></div>
+        <div class="col-6 col-lg-1"><div class="stat-card"><div class="stat-icon" data-icon="award"></div><div class="stat-value" id="statCertificate">0</div><div class="stat-label">Certificate</div></div></div>
+      </div>
+      <div class="row g-3">
+        <div class="col-12 col-lg-5">
+          <h3 class="h3">Quick actions</h3>
+          <div class="quick">
+            <button class="add-btn" type="button"><span data-icon="plus"></span> Add new course</button>
+            <button class="import-btn d-none" type="button"><span data-icon="upload"></span> Import 74 courses</button>
+            <a href="/" target="_blank" rel="noopener" id="quickViewSite"><span data-icon="eye"></span> View website</a>
+            <button type="button" data-goto="settings"><span data-icon="settings"></span> Edit website settings</button>
+            <button type="button" data-goto="courses"><span data-icon="book"></span> Manage courses</button>
+          </div>
+          <p class="text-muted small mt-2">Newest course added: <strong id="statNewest">-</strong></p>
+        </div>
+        <div class="col-12 col-lg-7">
+          <div class="info-card mb-3"><h3 class="h4">Courses by source</h3><div id="sourceBars"></div></div>
+          <div class="info-card"><h3 class="h4">Top careers</h3><div id="careerBars"></div></div>
+        </div>
+      </div>
+    </section>
+
+    <section data-panel="courses" class="d-none">
+      <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
+        <h2 class="h2 mb-0">Courses</h2>
+        <div class="ms-auto btn-list">
+          <button class="btn btn-outline-primary import-btn d-none" type="button">Import 74 courses</button>
+          <button class="btn btn-primary add-btn" type="button">+ Add course</button>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-header"><div class="row g-2 align-items-center w-100">
+          <div class="col-12 col-md"><h3 class="card-title mb-0">All courses</h3></div>
+          <div class="col-12 col-md-5 col-lg-4"><input id="searchInput" type="search" class="form-control" placeholder="Search title, career, or source" /></div>
+        </div></div>
+        <div id="listMessage" class="alert m-3 d-none" role="alert"></div>
+        <div class="table-responsive"><table class="table table-vcenter card-table">
+          <thead><tr><th>Title</th><th>Career</th><th>Source</th><th>Level</th><th>Weeks</th><th>Added</th><th>Certificate</th><th class="text-end">Actions</th></tr></thead>
+          <tbody id="courseRows"></tbody>
+        </table></div>
+        <div id="emptyState" class="card-body text-center text-muted d-none">No courses found. Add a course, or import the current 74 courses if the table is empty.</div>
+        <div class="card-footer d-flex flex-wrap gap-2 align-items-center">
+          <span id="rowCount" class="text-muted small"></span>
+          <button id="refreshBtn" class="btn btn-outline-secondary btn-sm ms-auto" type="button">Refresh</button>
+        </div>
+      </div>
+    </section>
+
+    <section data-panel="pages" class="d-none">
+      <h2 class="h2 mb-1">Pages</h2>
+      <p class="text-muted mb-3">Edit page text here. Save, then the live page updates from Supabase. Blank line makes a new paragraph.</p>
+      <div class="row g-3" id="pagesGrid"></div>
+    </section>
+
+    <section data-panel="media" class="d-none">
+      <h2 class="h2 mb-3">Media</h2>
+      <div class="row g-3">
+        <div class="col-12 col-lg-6"><div class="edit-card"><h3 class="h4">Logo, favicon and hero image</h3><div id="mediaEditor"></div></div></div>
+        <div class="col-12 col-lg-6"><div class="info-card"><h3 class="h4">Course cover topics in use</h3><p class="text-muted">Real course counts from your data. Change a course cover in Courses, Edit.</p><div id="mediaGrid"></div></div></div>
+      </div>
+    </section>
+
+    <section data-panel="navigation" class="d-none">
+      <h2 class="h2 mb-1">Navigation</h2>
+      <p class="text-muted mb-3">Edit menu labels and page URLs. Clean URLs only, no hashtag pages.</p>
+      <div class="edit-card" id="navigationEditor"></div>
+    </section>
+
+    <section data-panel="settings" class="d-none">
+      <h2 class="h2 mb-3">Site settings</h2>
+      <div class="edit-card" id="settingsEditor"></div>
+    </section>
+
+    <section data-panel="seo" class="d-none">
+      <h2 class="h2 mb-1">SEO settings</h2>
+      <p class="text-muted mb-3">Edit titles and meta descriptions. Live pages apply them on load. Search engines may take time to pick up changes, static defaults remain in code.</p>
+      <div class="edit-card" id="seoEditor"></div>
+      <div class="info-card mt-3"><div class="mb-2"><span class="text-muted">Canonical:</span> https://syedaresearchacademy.vercel.app/</div><div class="mb-3"><span class="text-muted">Schema:</span> Organization, WebSite, WebPage, ItemList of courses, FAQPage, BreadcrumbList</div><div class="btn-list"><a class="btn btn-outline-primary" href="/sitemap.xml" target="_blank" rel="noopener">Open sitemap.xml</a><a class="btn btn-outline-primary" href="/robots.txt" target="_blank" rel="noopener">Open robots.txt</a></div></div>
+    </section>
+
+    <section data-panel="users" class="d-none">
+      <h2 class="h2 mb-3">Users</h2>
+      <div class="row g-3">
+        <div class="col-12 col-lg-6"><div class="card"><div class="table-responsive"><table class="table table-vcenter card-table"><thead><tr><th>User</th><th>Role</th><th>Access</th></tr></thead><tbody><tr><td class="fw-bold" id="adminEmailCell">ahmedrqureshi04@gmail.com</td><td><span class="badge bg-green-lt">Admin</span></td><td>Full edit access on all sections</td></tr></tbody></table></div><div class="card-body text-muted">Only this email has write access. Everyone else can read the public site, nobody else can change it.</div></div></div>
+        <div class="col-12 col-lg-6"><div class="edit-card"><h3 class="h4">Change password</h3><form id="passwordForm" novalidate><div class="mb-3"><label class="form-label" for="newPassword">New password</label><input id="newPassword" type="password" class="form-control" autocomplete="new-password" minlength="8" required /></div><div class="mb-3"><label class="form-label" for="confirmPassword">Confirm new password</label><input id="confirmPassword" type="password" class="form-control" autocomplete="new-password" minlength="8" required /></div><button class="btn btn-primary" type="submit" id="passwordBtn">Change password</button><div id="passwordMessage" class="alert mt-3 d-none" role="alert"></div></form></div></div>
+      </div>
+    </section>
+
+    <section data-panel="messages" class="d-none">
+      <div class="d-flex flex-wrap align-items-center gap-2 mb-3"><h2 class="h2 mb-0">Messages</h2><button class="btn btn-outline-secondary btn-sm ms-auto" type="button" id="messagesRefresh">Refresh</button></div>
+      <p class="text-muted">Messages sent from the Contact page form land here, newest first.</p>
+      <div id="messagesMessage" class="alert mt-3 d-none" role="alert"></div>
+      <div id="messagesList"></div>
+    </section>
+
+    <section data-panel="analytics" class="d-none">
+      <h2 class="h2 mb-3">Analytics</h2>
+      <div class="row g-3">
+        <div class="col-12 col-lg-6"><div class="info-card"><h3 class="h4">By source</h3><div id="analyticsSource"></div></div></div>
+        <div class="col-12 col-lg-6"><div class="info-card"><h3 class="h4">By level</h3><div id="analyticsLevel"></div></div></div>
+        <div class="col-12 col-lg-6"><div class="info-card"><h3 class="h4">By career</h3><div id="analyticsCareer"></div></div></div>
+        <div class="col-12 col-lg-6"><div class="info-card"><h3 class="h4">Newest 5 courses</h3><ol class="mb-0" id="newestList"></ol></div></div>
+      </div>
+      <p class="text-muted mt-3">Analytics numbers come from real course data and cannot be edited, that is honest. Everything else in this dashboard is editable. Visitor analytics will come from Google Search Console and Analytics once connected.</p>
+    </section>
+
+  </main>
+</div>
+
+<div class="modal modal-blur fade" id="courseModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-lg modal-dialog-centered"><div class="modal-content">
+    <form id="courseForm" novalidate>
+      <div class="modal-header"><h2 id="courseModalTitle" class="modal-title">Add course</h2>
+      <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button></div>
+      <div class="modal-body">
+        <input id="fieldId" type="hidden" />
+        <div class="row g-3">
+          <div class="col-12"><label class="form-label" for="fieldTitle">Course title, exact official title</label><input id="fieldTitle" class="form-control" required /></div>
+          <div class="col-12 col-md-6"><label class="form-label" for="fieldCareer">Career</label><select id="fieldCareer" class="form-select" required></select></div>
+          <div class="col-12 col-md-6"><label class="form-label" for="fieldSource">Source</label><select id="fieldSource" class="form-select" required></select></div>
+          <div class="col-12 col-md-6"><label class="form-label" for="fieldProvider">Provider line</label><input id="fieldProvider" class="form-control" placeholder="For example HarvardX on edX" required /></div>
+          <div class="col-12 col-md-6"><label class="form-label" for="fieldLevel">Level</label><select id="fieldLevel" class="form-select" required></select></div>
+          <div class="col-6 col-md-3"><label class="form-label" for="fieldWeeks">Weeks, max 12</label><input id="fieldWeeks" type="number" min="1" max="12" step="1" class="form-control" required /></div>
+          <div class="col-6 col-md-3"><label class="form-label" for="fieldAdded">Date added</label><input id="fieldAdded" type="date" class="form-control" required /></div>
+          <div class="col-12 col-md-6"><label class="form-label" for="fieldCover">Cover image topic</label><select id="fieldCover" class="form-select" required></select></div>
+          <div class="col-12"><label class="form-label" for="fieldUrl">Direct course link</label><input id="fieldUrl" type="url" class="form-control" placeholder="https://..." required /></div>
+          <div class="col-6 col-md-3"><label class="form-label" for="fieldRating">Rating</label><input id="fieldRating" type="number" min="0" max="5" step="0.1" class="form-control" /></div>
+          <div class="col-6 col-md-3"><label class="form-label" for="fieldLearners">Learners</label><input id="fieldLearners" type="number" min="0" step="1" class="form-control" /></div>
+          <div class="col-12 col-md-6 d-flex align-items-end"><label class="form-check mb-2"><input id="fieldCertificate" type="checkbox" class="form-check-input" /><span class="form-check-label">Certificate available</span></label></div>
+        </div>
+        <div id="formMessage" class="alert mt-3 d-none" role="alert"></div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+        <button id="saveBtn" type="submit" class="btn btn-primary">Save course</button>
+      </div>
+    </form>
+  </div></div>
+</div>
+<div class="toast-wrap" aria-live="polite" aria-atomic="true">
+  <div id="appToast" class="toast" role="alert" aria-live="assertive" aria-atomic="true">
+    <div class="toast-header"><strong class="me-auto">Dashboard</strong><button type="button" class="btn-close" data-bs-dismiss="toast" aria-label="Close"></button></div>
+    <div id="toastBody" class="toast-body"></div>
+  </div>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/@tabler/core@1.0.0-beta20/dist/js/tabler.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+(function () {
+  "use strict";
+  var SUPABASE_URL = "https://geiyfgakhlxlcsuzqvoi.supabase.co";
+  var SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImdlaXlmZ2FraGx4bGNzdXpxdm9pIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc5MzczNDQsImV4cCI6MjExMzUxMzM0NH0.Mr_sH-Ipf6M1Ewu6fs3uCHHzq36HCX34ot3nOWqECd0";
+  var CAREERS = ["Pharmacist","Psychiatrist","Surgeon","Cardiologist","Neurologist","Dermatologist","Dentist","Psychologist","Physiotherapist","Radiologist","Oncologist","Pediatrician","Nutritionist","Medical Researcher","Research Scientist","AI Engineer","Software Engineer","Cybersecurity Analyst","Data Scientist","Cloud Engineer"];
+  var SOURCES = ["Google","Udemy","Coursera","Stanford","Oxford","Harvard"];
+  var LEVELS = ["Beginner","Intermediate","Advanced"];
+  var COVERS = ["accounting","algorithms","analytics","anatomy","astronomy","bitcoin","brain","business","cancer","compsci","content","corpfinance","cyber","datasci","dataviz","deeplearning","dental","derm","design","discrete","druglab","ecg","econdev","entrep","epidemiology","genai","imaging","infants","itsupport","java","learning","mentalhealth","ml","networking","nlp","nutrition","physio","positivepsych","projmgmt","python","react","rstats","seo","socialmedia","speaking","sql","swift","teaching","uxdesign","vision"];
+  var MENU = [
+    ["dashboard","Dashboard","grid"],["courses","Courses","book"],["pages","Pages","file"],
+    ["media","Media","image"],["navigation","Navigation","menu"],["settings","Site settings","settings"],
+    ["seo","SEO settings","search"],["users","Users","users"],["messages","Messages","mail"],["analytics","Analytics","chart"]
+  ];
+  var ICONS = {
+    grid:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>',
+    book:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V4H6.5A2.5 2.5 0 0 0 4 6.5z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/></svg>',
+    file:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg>',
+    image:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg>',
+    menu:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h16"/></svg>',
+    settings:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19 12a7 7 0 0 0-.1-1.2l2-1.6-2-3.4-2.4 1a7 7 0 0 0-2-1.2L14 3h-4l-.5 2.6a7 7 0 0 0-2 1.2l-2.4-1-2 3.4 2 1.6A7 7 0 0 0 5 12c0 .4 0 .8.1 1.2l-2 1.6 2 3.4 2.4-1a7 7 0 0 0 2 1.2L10 21h4l.5-2.6a7 7 0 0 0 2-1.2l2.4 1 2-3.4-2-1.6c.1-.4.1-.8.1-1.2z"/></svg>',
+    search:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>',
+    users:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.2 3.4-5 6.5-5s5.7 1.8 6.5 5"/><circle cx="17.5" cy="9" r="2.5"/><path d="M17 15.2c2.3.3 4 1.9 4.5 4.3"/></svg>',
+    mail:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-10 6L2 7"/></svg>',
+    chart:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18"/><path d="M8 17V9M13 17V5M18 17v-7"/></svg>',
+    globe:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15 15 0 0 1 0 20 15 15 0 0 1 0-20z"/></svg>',
+    briefcase:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/></svg>',
+    award:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="6"/><path d="M15.5 13 17 22l-5-3-5 3 1.5-9"/></svg>',
+    plus:'<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 8v8M8 12h8"/></svg>',
+    upload:'<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 16V4M6 10l6-6 6 6"/><path d="M4 20h16"/></svg>',
+    eye:'<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/></svg>'
+  };
+  var supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+  var courses = [], currentUser = null, courseModal = null, appToast = null, signupMode = false;
+  function el(id){return document.getElementById(id);}
+  function esc(v){return String(v==null?"":v).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;");}
+  function show(node,yes){if(node)node.classList.toggle("d-none",!yes);}
+  function setAlert(node,type,text){node.className=(node.id==="listMessage"?"alert m-3 alert-":"alert mt-3 alert-")+type;node.textContent=text;show(node,Boolean(text));}
+  function toast(text){el("toastBody").textContent=text;if(!appToast&&window.bootstrap)appToast=new window.bootstrap.Toast(el("appToast"));if(appToast)appToast.show();else window.alert(text);}
+  function fillSelect(id,values){el(id).innerHTML=values.map(function(v){return '<option value="'+esc(v)+'">'+esc(v)+"</option>";}).join("");}
+  function today(){return new Date().toISOString().slice(0,10);}
+  function countsBy(key){var c={};courses.forEach(function(x){c[x[key]]=(c[x[key]]||0)+1;});return c;}
+  function bars(counts,order,limit){
+    var keys=order?order.filter(function(k){return counts[k];}):Object.keys(counts).sort(function(a,b){return counts[b]-counts[a];});
+    if(limit)keys=keys.slice(0,limit);
+    var max=Math.max.apply(null,keys.map(function(k){return counts[k];}).concat([1]));
+    if(!keys.length)return '<p class="text-muted mb-0">No courses yet.</p>';
+    return keys.map(function(k){
+      return '<div class="bar-row"><span>'+esc(k)+'</span><div class="bar-track"><div class="bar-fill" style="width:'+Math.round(counts[k]/max*100)+'%"></div></div><strong>'+counts[k]+'</strong></div>';
+    }).join("");
+  }
+  function renderStats(){
+    var src=countsBy("source"), car=countsBy("career"), lvl=countsBy("level"), cov=countsBy("cover");
+    el("statTotal").textContent=courses.length;
+    el("statCertificate").textContent=courses.filter(function(c){return c.certificate;}).length;
+    el("statSourcesCount").textContent=Object.keys(src).length;
+    el("statCareersCount").textContent=Object.keys(car).length;
+    el("statNewest").textContent=courses.length?courses[0].added:"-";
+    el("welcomeText").textContent=courses.length?
+      ("You have "+courses.length+" free courses live. Newest: "+courses[0].title+" ("+courses[0].source+")."):
+      "No courses in Supabase yet. Import the current 74 courses to get started.";
+    el("sourceBars").innerHTML=bars(src,SOURCES);
+    el("careerBars").innerHTML=bars(car,null,6);
+    el("analyticsSource").innerHTML=bars(src,SOURCES);
+    el("analyticsLevel").innerHTML=bars(lvl,LEVELS);
+    el("analyticsCareer").innerHTML=bars(car,null,0);
+    el("newestList").innerHTML=courses.slice(0,5).map(function(c){
+      return '<li class="mb-2"><a href="'+esc(c.url)+'" target="_blank" rel="noopener">'+esc(c.title)+'</a> <span class="text-muted small">'+esc(c.source)+" · "+esc(c.added)+"</span></li>";
+    }).join("")||'<li class="text-muted">No courses yet.</li>';
+    el("mediaGrid").innerHTML=Object.keys(cov).sort(function(a,b){return cov[b]-cov[a];}).map(function(k){
+      return '<span class="cover-chip"><strong>'+esc(k)+'</strong> '+cov[k]+(cov[k]===1?" course":" courses")+"</span>";
+    }).join("")||'<p class="text-muted mb-0">No cover topics in use yet.</p>';
+    document.querySelectorAll(".import-btn").forEach(function(b){show(b,courses.length===0);});
+    show(el("quickViewSite"),courses.length!==0);
+  }
+  function renderRows(){
+    var q=el("searchInput").value.trim().toLowerCase();
+    var rows=courses.filter(function(c){return !q||[c.title,c.career,c.source].join(" ").toLowerCase().indexOf(q)!==-1;});
+    el("courseRows").innerHTML=rows.map(function(c){
+      return "<tr>"+'<td class="course-title"><a href="'+esc(c.url)+'" target="_blank" rel="noopener">'+esc(c.title)+"</a>"+
+      '<div class="text-muted small">'+esc(c.provider)+"</div></td>"+
+      "<td>"+esc(c.career)+"</td><td>"+esc(c.source)+"</td><td>"+esc(c.level)+"</td>"+
+      "<td>"+esc(c.weeks)+"</td><td>"+esc(c.added)+"</td>"+
+      "<td>"+(c.certificate?'<span class="badge bg-green-lt">Yes</span>':'<span class="badge bg-secondary-lt">No</span>')+"</td>"+
+      '<td class="text-end"><div class="btn-list flex-nowrap justify-content-end">'+
+      '<button class="btn btn-sm btn-outline-primary" type="button" data-edit="'+esc(c.id)+'">Edit</button>'+
+      '<button class="btn btn-sm btn-outline-danger" type="button" data-delete="'+esc(c.id)+'">Delete</button>'+
+      "</div></td></tr>";
+    }).join("");
+    show(el("emptyState"),rows.length===0);
+    el("rowCount").textContent=rows.length+" of "+courses.length+" courses shown";
+    renderStats();
+  }
+  async function loadCourses(){
+    setAlert(el("listMessage"),"info","Loading courses...");
+    var result=await supabase.from("courses").select("*").order("added",{ascending:false}).order("title",{ascending:true});
+    if(result.error){courses=[];setAlert(el("listMessage"),"danger","Could not load courses. "+result.error.message);}
+    else{courses=result.data||[];setAlert(el("listMessage"),"info","");}
+    renderRows();
+  }
+  function openCourseForm(course){
+    el("courseModalTitle").textContent=course?"Edit course":"Add course";
+    el("fieldId").value=course?course.id:"";
+    el("fieldTitle").value=course?course.title:"";
+    el("fieldCareer").value=course?course.career:CAREERS[16];
+    el("fieldSource").value=course?course.source:"Coursera";
+    el("fieldProvider").value=course?course.provider:"";
+    el("fieldLevel").value=course?course.level:"Beginner";
+    el("fieldWeeks").value=course?course.weeks:4;
+    el("fieldAdded").value=course?course.added:today();
+    el("fieldCover").value=course?course.cover:"compsci";
+    el("fieldUrl").value=course?course.url:"";
+    el("fieldRating").value=course&&course.rating!=null?course.rating:"";
+    el("fieldLearners").value=course&&course.learners!=null?course.learners:"";
+    el("fieldCertificate").checked=course?Boolean(course.certificate):false;
+    setAlert(el("formMessage"),"info","");
+    if(!courseModal&&window.bootstrap)courseModal=new window.bootstrap.Modal(el("courseModal"));
+    if(courseModal)courseModal.show();
+  }
+  function formPayload(){
+    return {title:el("fieldTitle").value.trim(),career:el("fieldCareer").value,source:el("fieldSource").value,
+      provider:el("fieldProvider").value.trim(),level:el("fieldLevel").value,weeks:Number(el("fieldWeeks").value),
+      url:el("fieldUrl").value.trim(),added:el("fieldAdded").value,certificate:el("fieldCertificate").checked,
+      cover:el("fieldCover").value,rating:el("fieldRating").value===""?null:Number(el("fieldRating").value),
+      learners:el("fieldLearners").value===""?null:Number(el("fieldLearners").value)};
+  }
+  async function saveCourse(event){
+    event.preventDefault();
+    var payload=formPayload();
+    if(!payload.title||!payload.provider||!payload.url||!payload.added){setAlert(el("formMessage"),"danger","Please fill title, provider, direct link, and date added.");return;}
+    if(!(payload.weeks>=1&&payload.weeks<=12)){setAlert(el("formMessage"),"danger","Weeks must be between 1 and 12.");return;}
+    el("saveBtn").disabled=true;el("saveBtn").textContent="Saving...";
+    var id=el("fieldId").value;
+    var result=id?await supabase.from("courses").update(payload).eq("id",id):await supabase.from("courses").insert(payload);
+    el("saveBtn").disabled=false;el("saveBtn").textContent="Save course";
+    if(result.error){setAlert(el("formMessage"),"danger","Could not save. "+result.error.message);return;}
+    if(courseModal)courseModal.hide();
+    toast(id?"Course updated.":"Course added.");
+    await loadCourses();
+  }
+  async function deleteCourse(id){
+    var course=courses.find(function(c){return String(c.id)===String(id);});
+    if(!course)return;
+    if(!window.confirm("Delete this course?\n\n"+course.title))return;
+    var result=await supabase.from("courses").delete().eq("id",id);
+    if(result.error){toast("Could not delete. "+result.error.message);return;}
+    toast("Course deleted.");await loadCourses();
+  }
+  async function importCourses(){
+    if(courses.length!==0)return;
+    if(!window.confirm("Import the current 74 courses from courses.json into Supabase?"))return;
+    document.querySelectorAll(".import-btn").forEach(function(b){b.disabled=true;b.textContent="Importing...";});
+    try{
+      var response=await fetch("/courses.json",{cache:"no-store"});
+      if(!response.ok)throw new Error("courses.json could not be loaded.");
+      var data=await response.json();
+      var list=data&&Array.isArray(data.courses)?data.courses:[];
+      if(!list.length)throw new Error("No courses found in courses.json.");
+      var result=await supabase.from("courses").insert(list);
+      if(result.error)throw result.error;
+      toast("Imported "+list.length+" courses.");
+      await loadCourses();
+    }catch(error){toast("Import failed. "+(error.message||error));}
+    finally{document.querySelectorAll(".import-btn").forEach(function(b){b.disabled=false;b.innerHTML="Import 74 courses";});}
+  }
+  function setSignupMode(on){
+    signupMode=on;
+    el("loginBtn").textContent=on?"Create admin account":"Login";
+    el("signupToggle").textContent=on?"Already have an account, login":"First time, create admin account";
+    el("loginPassword").autocomplete=on?"new-password":"current-password";
+    setAlert(el("loginMessage"),"info",on?"Choose a strong password for your admin account. Use your admin email above.":"");
+  }
+  async function handleLogin(event){
+    event.preventDefault();
+    var email=el("loginEmail").value.trim(), password=el("loginPassword").value;
+    if(!email||!password){setAlert(el("loginMessage"),"danger","Please enter your username and password.");return;}
+    el("loginBtn").disabled=true;
+    el("loginBtn").textContent=signupMode?"Creating account...":"Logging in...";
+    var result=signupMode?
+      await supabase.auth.signUp({email:email,password:password,options:{emailRedirectTo:window.location.origin+"/dashboard"}}):
+      await supabase.auth.signInWithPassword({email:email,password:password});
+    el("loginBtn").disabled=false;
+    el("loginBtn").textContent=signupMode?"Create admin account":"Login";
+    if(result.error){setAlert(el("loginMessage"),"danger",(signupMode?"Could not create account. ":"Login failed. ")+result.error.message);return;}
+    el("loginPassword").value="";
+    if(signupMode){
+      if(result.data&&result.data.session){setAlert(el("loginMessage"),"success","Admin account created. You are logged in.");}
+      else{setSignupMode(false);setAlert(el("loginMessage"),"success","Account created. Confirm your email from the link Supabase sent, then login with your password.");}
+    }
+  }
+  async function forgotPassword(){
+    var email=el("loginEmail").value.trim();
+    if(!email){setAlert(el("loginMessage"),"danger","Enter your email first, then tap Forgot password.");return;}
+    var result=await supabase.auth.resetPasswordForEmail(email,{redirectTo:window.location.origin+"/dashboard"});
+    if(result.error)setAlert(el("loginMessage"),"danger","Could not send reset email. "+result.error.message);
+    else setAlert(el("loginMessage"),"success","Password reset email sent. Open your email and follow the link.");
+  }
+  function showSection(name){
+    document.querySelectorAll("[data-panel]").forEach(function(p){show(p,p.getAttribute("data-panel")===name);});
+    document.querySelectorAll(".menu-btn").forEach(function(b){b.classList.toggle("active",b.getAttribute("data-section")===name);});
+    el("sidebar").classList.remove("open");
+    window.scrollTo(0,0);
+  }
+
+  var CONTENT_DEFAULTS = {
+    page_home:{title:"Free courses",heading:"Free courses from the best places, in one place.",body:"Free short courses from Google, Udemy, Coursera, Stanford, Oxford and Harvard. All under 3 months. Pick one and start learning.",buttonText:"Start learning"},
+    page_about:{title:"About us",heading:"Free short courses, in one simple list.",body:"Syeda's Research Academy started with a simple problem. Free courses are everywhere, on Google, Udemy, Coursera, Stanford, Oxford and Harvard, but finding the right one takes too long. A student who wants to learn one skill ends up opening ten websites, reading long pages, and still not knowing which course is free, which one is short, and which one fits their career.\n\nSo we built one list. Every course on this site is free to start, and every course is under 3 months, so you can actually finish what you start. You filter by career, source, level, or duration with the dropdown filters, pick a course, and the button opens the course on the original site, where you sign up and learn.",buttonText:"Browse courses"},
+    page_contact:{title:"Contact",heading:"Questions about a course?",body:"We read every email that comes to this inbox. If something on the site is wrong, unclear, or missing, tell us and we will look at it.",buttonText:"Browse courses"},
+    page_terms:{title:"Terms and Conditions",heading:"Terms and Conditions",body:"Welcome to Syeda's Research Academy. By using this website, you agree to these Terms and Conditions. If you do not agree with them, please do not use the site.",buttonText:"Browse courses"},
+    media:{logoUrl:"/logo.png?v=2",faviconUrl:"/favicon.png?v=2",heroImageUrl:""},
+    navigation:{exploreLabel:"Explore",aboutLabel:"About",contactLabel:"Contact",browseLabel:"Browse courses",homeLabel:"Home",termsLabel:"Terms and Conditions",aboutUrl:"/about",contactUrl:"/contact",termsUrl:"/terms-and-conditions"},
+    site_settings:{siteName:"Syeda's Research Academy",contactEmail:"contact@sra.com",announcementText:"Every course on this list is free to start and under 3 months. Browse courses.",footerText:"© 2026 Syeda's Research Academy. Free courses belong to their original universities and platforms."},
+    seo_settings:{homeTitle:"Free Short Courses Online | Syeda's Research Academy",homeMeta:"Find free short courses online under 3 months from Coursera, Udemy, Harvard, Stanford, Oxford and Google. Filter by career, level and source, then start free.",aboutTitle:"About Us | Syeda's Research Academy",aboutMeta:"Syeda's Research Academy collects free short courses from Google, Udemy, Coursera, Stanford, Oxford and Harvard in one simple list. Every course is under 3 months and links to the original site.",contactTitle:"Contact Us | Syeda's Research Academy",contactMeta:"Contact Syeda's Research Academy at contact@sra.com about a free course on our list, a broken course link, or a free short course you think we should add.",termsTitle:"Terms and Conditions | Syeda's Research Academy",termsMeta:"Terms and Conditions for Syeda's Research Academy, a free course list linking to courses on Google, Udemy, Coursera, Stanford, Oxford and Harvard."}
+  };
+  var siteContent = {};
+  function contentValue(key){return Object.assign({},CONTENT_DEFAULTS[key]||{},siteContent[key]||{});}
+  function fieldHtml(name,label,value,type){
+    if(type==="textarea")return '<div class="col-12"><label class="form-label">'+esc(label)+'</label><textarea class="form-control" name="'+esc(name)+'" rows="5">'+esc(value)+'</textarea></div>';
+    return '<div class="col-12 col-md-6"><label class="form-label">'+esc(label)+'</label><input class="form-control" name="'+esc(name)+'" value="'+esc(value)+'" /></div>';
+  }
+  function editorForm(key,fields,saveLabel){
+    var v=contentValue(key);
+    return '<form class="content-form" data-content-key="'+esc(key)+'" novalidate><div class="row g-3">'+
+      fields.map(function(f){return fieldHtml(f[0],f[1],v[f[0]]||"",f[2]);}).join("")+
+      '</div><div class="mt-3 d-flex flex-wrap gap-2 align-items-center"><button class="btn btn-primary" type="submit">'+esc(saveLabel||"Save changes")+'</button><span class="text-muted small">Saved to Supabase, live pages apply on load.</span></div></form>';
+  }
+  function renderEditors(){
+    var pages=[["page_home","Home","/"],["page_about","About","/about"],["page_contact","Contact","/contact"],["page_terms","Terms and Conditions","/terms-and-conditions"]];
+    el("pagesGrid").innerHTML=pages.map(function(p){
+      return '<div class="col-12 col-xl-6"><div class="edit-card"><div class="d-flex justify-content-between align-items-start gap-2"><div><h3 class="h4 mb-1">'+esc(p[1])+'</h3><div class="text-muted mb-3">'+esc(p[2])+'</div></div><span class="badge bg-green-lt">Live</span></div>'+
+      editorForm(p[0],[["title","Page title / eyebrow"],["heading","Heading"],["body","Intro / body text","textarea"],["buttonText","Button text"]],"Save "+p[1])+
+      '<a class="btn btn-outline-primary btn-sm mt-3" href="'+esc(p[2])+'" target="_blank" rel="noopener">View page</a></div></div>';
+    }).join("");
+    var m=contentValue("media");
+    el("mediaEditor").innerHTML=editorForm("media",[["logoUrl","Logo URL"],["faviconUrl","Favicon URL"],["heroImageUrl","Hero image URL, blank keeps current hero"]],"Save media")+
+      '<div class="d-flex flex-wrap gap-3 mt-3"><div><div class="text-muted small mb-1">Logo preview</div><img class="media-preview" alt="Logo preview" src="'+esc(m.logoUrl||"/logo.png?v=2")+'" /></div><div><div class="text-muted small mb-1">Favicon preview</div><img class="media-preview" alt="Favicon preview" src="'+esc(m.faviconUrl||"/favicon.png?v=2")+'" /></div>'+(m.heroImageUrl?'<div><div class="text-muted small mb-1">Hero preview</div><img class="media-preview" alt="Hero preview" src="'+esc(m.heroImageUrl)+'" /></div>':"")+"</div>";
+    el("navigationEditor").innerHTML=editorForm("navigation",[["exploreLabel","Explore label"],["aboutLabel","About label"],["contactLabel","Contact label"],["browseLabel","Browse courses label"],["homeLabel","Home label"],["termsLabel","Terms and Conditions label"],["aboutUrl","About URL"],["contactUrl","Contact URL"],["termsUrl","Terms URL"]],"Save navigation");
+    el("settingsEditor").innerHTML=editorForm("site_settings",[["siteName","Site name"],["contactEmail","Contact email"],["announcementText","Announcement bar text","textarea"],["footerText","Footer text","textarea"]],"Save site settings")+'<p class="text-muted mt-3 mb-0">Domain: syedaresearchacademy.vercel.app</p>';
+    el("seoEditor").innerHTML=editorForm("seo_settings",[["homeTitle","Home title"],["homeMeta","Home meta description","textarea"],["aboutTitle","About title"],["aboutMeta","About meta description","textarea"],["contactTitle","Contact title"],["contactMeta","Contact meta description","textarea"],["termsTitle","Terms title"],["termsMeta","Terms meta description","textarea"]],"Save SEO settings");
+  }
+  async function loadSiteContent(){
+    var result=await supabase.from("site_content").select("key,value");
+    if(result.error){toast("Could not load site content. "+result.error.message);}
+    else{siteContent={};(result.data||[]).forEach(function(r){siteContent[r.key]=r.value||{};});}
+    renderEditors();
+  }
+  async function saveContentForm(form){
+    var key=form.getAttribute("data-content-key"), value={};
+    form.querySelectorAll("[name]").forEach(function(n){value[n.name]=n.value.trim();});
+    var btn=form.querySelector('button[type="submit"]');btn.disabled=true;var old=btn.textContent;btn.textContent="Saving...";
+    var result=await supabase.from("site_content").upsert({key:key,value:value,updated_at:new Date().toISOString()},{onConflict:"key"});
+    btn.disabled=false;btn.textContent=old;
+    if(result.error){toast("Could not save "+key+". "+result.error.message);return;}
+    siteContent[key]=value;toast("Saved. Live pages will show the update on load.");
+    if(key==="media")renderEditors();
+  }
+  async function loadMessages(){
+    var box=el("messagesList");box.innerHTML='<p class="text-muted">Loading messages...</p>';
+    var result=await supabase.from("messages").select("*").order("created_at",{ascending:false});
+    if(result.error){box.innerHTML="";setAlert(el("messagesMessage"),"danger","Could not load messages. "+result.error.message);return;}
+    setAlert(el("messagesMessage"),"info","");
+    var rows=result.data||[];
+    if(!rows.length){box.innerHTML='<div class="info-card text-muted">No messages yet. Messages from the Contact page form will appear here.</div>';return;}
+    box.innerHTML=rows.map(function(m){
+      var when=m.created_at?new Date(m.created_at).toLocaleString():"";
+      return '<div class="message-card"><div class="d-flex flex-wrap gap-2 justify-content-between"><div><strong>'+esc(m.name||"No name")+'</strong> <a href="mailto:'+esc(m.email||"")+'">'+esc(m.email||"")+'</a><div class="text-muted small">'+esc(when)+'</div></div><button class="btn btn-sm btn-outline-danger" type="button" data-delete-message="'+esc(m.id)+'">Delete</button></div><p class="mb-0 mt-2" style="white-space:pre-wrap">'+esc(m.message||"")+"</p></div>";
+    }).join("");
+  }
+  async function deleteMessage(id){
+    if(!window.confirm("Delete this message?"))return;
+    var result=await supabase.from("messages").delete().eq("id",id);
+    if(result.error){toast("Could not delete message. "+result.error.message);return;}
+    toast("Message deleted.");loadMessages();
+  }
+  async function changePassword(event){
+    event.preventDefault();
+    var a=el("newPassword").value,b=el("confirmPassword").value;
+    if(a.length<8){setAlert(el("passwordMessage"),"danger","Password must be at least 8 characters.");return;}
+    if(a!==b){setAlert(el("passwordMessage"),"danger","Passwords do not match.");return;}
+    el("passwordBtn").disabled=true;el("passwordBtn").textContent="Changing...";
+    var result=await supabase.auth.updateUser({password:a});
+    el("passwordBtn").disabled=false;el("passwordBtn").textContent="Change password";
+    if(result.error){setAlert(el("passwordMessage"),"danger","Could not change password. "+result.error.message);return;}
+    el("newPassword").value="";el("confirmPassword").value="";
+    setAlert(el("passwordMessage"),"success","Password changed. Use the new password next login.");
+    toast("Password changed.");
+  }
+  function renderStatic(){
+    el("mainMenu").innerHTML=MENU.map(function(m){
+      return '<button type="button" class="menu-btn'+(m[0]==="dashboard"?" active":"")+'" data-section="'+m[0]+'">'+ICONS[m[2]]+"<span>"+m[1]+"</span></button>";
+    }).join("");
+    document.querySelectorAll("[data-icon]").forEach(function(n){n.innerHTML=ICONS[n.getAttribute("data-icon")]||"";});
+  }
+  function renderAuth(){
+    show(el("loadingView"),false);
+    show(el("loginView"),!currentUser);
+    show(el("dashboardView"),Boolean(currentUser));
+    show(el("logoutBtn"),Boolean(currentUser));
+    el("userEmail").textContent=currentUser?currentUser.email:"";
+    if(currentUser){el("adminEmailCell").textContent=currentUser.email;loadCourses();loadSiteContent();loadMessages();}
+  }
+  async function init(){
+    renderStatic();
+    fillSelect("fieldCareer",CAREERS);fillSelect("fieldSource",SOURCES);
+    fillSelect("fieldLevel",LEVELS);fillSelect("fieldCover",COVERS);
+    el("loginForm").addEventListener("submit",handleLogin);
+    el("signupToggle").addEventListener("click",function(){setSignupMode(!signupMode);});
+    el("forgotBtn").addEventListener("click",forgotPassword);
+    el("courseForm").addEventListener("submit",saveCourse);
+    document.querySelectorAll(".add-btn").forEach(function(b){b.addEventListener("click",function(){openCourseForm(null);});});
+    document.querySelectorAll(".import-btn").forEach(function(b){b.addEventListener("click",importCourses);});
+    document.querySelectorAll("[data-goto]").forEach(function(b){b.addEventListener("click",function(){showSection(b.getAttribute("data-goto"));});});
+    el("mainMenu").addEventListener("click",function(e){
+      var btn=e.target.closest(".menu-btn");if(btn)showSection(btn.getAttribute("data-section"));
+    });
+    el("menuToggle").addEventListener("click",function(){el("sidebar").classList.toggle("open");});
+    el("refreshBtn").addEventListener("click",loadCourses);
+    document.addEventListener("submit",function(e){if(e.target.classList&&e.target.classList.contains("content-form")){e.preventDefault();saveContentForm(e.target);}});
+    el("passwordForm").addEventListener("submit",changePassword);
+    el("messagesRefresh").addEventListener("click",loadMessages);
+    el("messagesList").addEventListener("click",function(e){var id=e.target.getAttribute("data-delete-message");if(id)deleteMessage(id);});
+    el("searchInput").addEventListener("input",renderRows);
+    el("logoutBtn").addEventListener("click",async function(){
+      await supabase.auth.signOut();currentUser=null;courses=[];renderAuth();toast("Logged out.");
+    });
+    el("courseRows").addEventListener("click",function(event){
+      var editId=event.target.getAttribute("data-edit"),deleteId=event.target.getAttribute("data-delete");
+      if(editId){var course=courses.find(function(c){return String(c.id)===String(editId);});if(course)openCourseForm(course);}
+      if(deleteId)deleteCourse(deleteId);
+    });
+    var sessionResult=await supabase.auth.getSession();
+    currentUser=sessionResult.data&&sessionResult.data.session?sessionResult.data.session.user:null;
+    renderAuth();
+    supabase.auth.onAuthStateChange(function(_event,session){
+      var was=currentUser;currentUser=session?session.user:null;
+      if(Boolean(was)!==Boolean(currentUser))renderAuth();
+    });
+  }
+  document.addEventListener("DOMContentLoaded",init);
+})();
+</script>
 </body>
 </html>
