@@ -4,4 +4,4 @@ Disallow: /admin
 Disallow: /dashboard
 Disallow: /api/
 
-Sitemap: https://syedaresearchacademy.vercel.app/sitemap.xml
+Sitemap: https://freecoursesdaily.vercel.app/sitemap.xml
