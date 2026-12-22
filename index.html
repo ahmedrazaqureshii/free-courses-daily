@@ -232,7 +232,7 @@ footer{background:#000;color:#fff;margin-top:0}
 <div class="announce" id="announceBar">
   <div class="wrap">
     <span class="info" aria-hidden="true">i</span>
-    <p>Every course on this list is free to start and under 3 months. Course list checked on 22 Dec 2026. <a href="#courses">Browse courses</a>.</p>
+    <p>Every course on this list is free to start and under 3 months. <a href="#courses">Browse courses</a>.</p>
     <button id="announceClose" aria-label="Close announcement">&times;</button>
   </div>
 </div>
@@ -297,7 +297,7 @@ footer{background:#000;color:#fff;margin-top:0}
         <div>
           <p class="kicker">Explore our courses</p>
           <h2 class="big" style="margin-bottom:8px">Browse free courses</h2>
-          <p class="sub" style="margin-bottom:0">All courses are free to start and under 3 months, from Google, Udemy, Coursera, Stanford, Oxford and Harvard. On Coursera that is a free preview or trial, on edX a free audit, and a certificate may cost extra. Course list checked on 22 Dec 2026.</p>
+          <p class="sub" style="margin-bottom:0">All courses are free to start and under 3 months, from Google, Udemy, Coursera, Stanford, Oxford and Harvard. On Coursera that is a free preview or trial, on edX a free audit, and a certificate may cost extra.</p>
         </div>
       </div>
 
@@ -419,7 +419,6 @@ footer{background:#000;color:#fff;margin-top:0}
       <a href="/about">About</a>
       <a href="/contact">Contact</a>
       <a href="/terms-and-conditions">Terms and Conditions</a>
-      <span style="color:#c9cbd1">Course list checked on 22 Dec 2026.</span>
     </div>
   </div>
 </footer>
@@ -545,9 +544,9 @@ let CAREERS = Object.keys(DOMAINS);
 let SOURCE_LIST = SOURCES.slice();
 let courses = [];
 
-// Course list checked on 22 Dec 2026. The "x days ago" labels count back
-// from the newest added date in the data, and never from before the
-// checked date, so the labels stay as checked and a course added later
+// The "x days ago" labels count back from the newest added date in the
+// data, and never from before the date below, so the labels stay as
+// they are and a course added later
 // through the CMS still lands at the top as added today.
 const CHECKED_DATE = "2026-12-22";
 
