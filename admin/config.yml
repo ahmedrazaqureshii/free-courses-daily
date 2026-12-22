@@ -1,0 +1,35 @@
+backend:
+  name: github
+  repo: ahmedrazaqureshii/syedaresearchacademy
+  branch: main
+  base_url: https://syedaresearchacademy.vercel.app
+  auth_endpoint: api/auth
+site_url: https://syedaresearchacademy.vercel.app
+display_url: https://syedaresearchacademy.vercel.app
+media_folder: assets/uploads
+public_folder: /assets/uploads
+collections:
+  - name: courses
+    label: Courses
+    files:
+      - name: course_list
+        label: Course list
+        file: courses.json
+        fields:
+          - label: Courses
+            name: courses
+            widget: list
+            summary: "{{fields.title}} - {{fields.source}} - {{fields.career}}"
+            fields:
+              - { label: "Course title (exact official title)", name: "title", widget: "string" }
+              - { label: "Career", name: "career", widget: "select", options: ["Pharmacist", "Psychiatrist", "Surgeon", "Cardiologist", "Neurologist", "Dermatologist", "Dentist", "Psychologist", "Physiotherapist", "Radiologist", "Oncologist", "Pediatrician", "Nutritionist", "Medical Researcher", "Research Scientist", "AI Engineer", "Software Engineer", "Cybersecurity Analyst", "Data Scientist", "Cloud Engineer"] }
+              - { label: "Source", name: "source", widget: "select", options: ["Google", "Udemy", "Coursera", "Stanford", "Oxford", "Harvard"] }
+              - { label: "Provider line (for example HarvardX on edX)", name: "provider", widget: "string" }
+              - { label: "Level", name: "level", widget: "select", options: ["Beginner", "Intermediate", "Advanced"] }
+              - { label: "Duration in weeks (max 12)", name: "weeks", widget: "number", value_type: "int", min: 1, max: 12 }
+              - { label: "Direct course link", name: "url", widget: "string" }
+              - { label: "Date added to this list", name: "added", widget: "datetime", format: "YYYY-MM-DD", date_format: "YYYY-MM-DD", time_format: false }
+              - { label: "Certificate available", name: "certificate", widget: "boolean", default: false }
+              - { label: "Cover image topic", name: "cover", widget: "select", options: ["accounting", "algorithms", "analytics", "anatomy", "astronomy", "bitcoin", "brain", "business", "cancer", "compsci", "content", "corpfinance", "cyber", "datasci", "dataviz", "deeplearning", "dental", "derm", "design", "discrete", "druglab", "ecg", "econdev", "entrep", "epidemiology", "genai", "imaging", "infants", "itsupport", "java", "learning", "mentalhealth", "ml", "networking", "nlp", "nutrition", "physio", "positivepsych", "projmgmt", "python", "react", "rstats", "seo", "socialmedia", "speaking", "sql", "swift", "teaching", "uxdesign", "vision"] }
+              - { label: "Rating", name: "rating", widget: "number", value_type: "float", min: 0, max: 5 }
+              - { label: "Learners", name: "learners", widget: "number", value_type: "int", min: 0 }
