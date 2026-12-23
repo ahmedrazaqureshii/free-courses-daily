@@ -1,11 +1,11 @@
 backend:
   name: github
-  repo: ahmedrazaqureshii/syedaresearchacademy
+  repo: ahmedrazaqureshii/free-courses-daily
   branch: main
-  base_url: https://syedaresearchacademy.vercel.app
+  base_url: https://freecoursesdaily.vercel.app
   auth_endpoint: api/auth
-site_url: https://syedaresearchacademy.vercel.app
-display_url: https://syedaresearchacademy.vercel.app
+site_url: https://freecoursesdaily.vercel.app
+display_url: https://freecoursesdaily.vercel.app
 media_folder: assets/uploads
 public_folder: /assets/uploads
 collections:

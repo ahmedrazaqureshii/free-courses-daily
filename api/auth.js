@@ -12,7 +12,7 @@ module.exports = (req, res) => {
   res.setHeader("Set-Cookie", "decap_oauth_state=" + state + "; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=600");
   const params = new URLSearchParams({
     client_id: clientId,
-    redirect_uri: "https://syedaresearchacademy.vercel.app/api/callback",
+    redirect_uri: "https://freecoursesdaily.vercel.app/api/callback",
     scope: "repo,user",
     state: state,
   });

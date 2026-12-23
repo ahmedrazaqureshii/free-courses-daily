@@ -16,7 +16,7 @@ module.exports = async (req, res) => {
     res.status(200).send(
       "<!doctype html><html><body><script>" +
       "(function(){function send(e){" +
-      "if(e.origin!=='https://syedaresearchacademy.vercel.app')return;" +
+      "if(e.origin!=='https://freecoursesdaily.vercel.app')return;" +
       "window.opener.postMessage(" + JSON.stringify(message) + ",e.origin);" +
       "window.removeEventListener('message',send,false);}" +
       "window.addEventListener('message',send,false);" +
@@ -33,7 +33,7 @@ module.exports = async (req, res) => {
     const r = await fetch("https://github.com/login/oauth/access_token", {
       method: "POST",
       headers: { "Content-Type": "application/json", Accept: "application/json" },
-      body: JSON.stringify({ client_id: clientId, client_secret: clientSecret, code: code, redirect_uri: "https://syedaresearchacademy.vercel.app/api/callback" }),
+      body: JSON.stringify({ client_id: clientId, client_secret: clientSecret, code: code, redirect_uri: "https://freecoursesdaily.vercel.app/api/callback" }),
     });
     const data = await r.json();
     if (!data.access_token) return page("error", { message: data.error_description || "GitHub did not return a token." });

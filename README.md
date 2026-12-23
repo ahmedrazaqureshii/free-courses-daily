@@ -1,2 +1,3 @@
-# syedaresearchacademy
-Syeda's Research Academy free courses platform
+# Free Courses Daily
+
+Free short courses online. Live at https://freecoursesdaily.vercel.app
